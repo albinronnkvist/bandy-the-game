@@ -1,0 +1,28 @@
+name: GitHub Actions CI
+on:
+  pull_request:
+    paths:
+      - "**/actions/**"
+      - ".github/workflows/**"
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download actionlint
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v1.7.11 \
+            --repo rhysd/actionlint \
+            --pattern '*_linux_amd64.tar.gz'
+          tar -xzf actionlint_*_linux_amd64.tar.gz
+
+      - name: Run Lint
+        run: |
+          ./actionlint -color
