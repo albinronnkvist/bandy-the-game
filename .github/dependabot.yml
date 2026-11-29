@@ -39,6 +39,10 @@ updates:
       timezone: "Europe/Stockholm"
     cooldown:
       default-days: 7
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
     pull-request-branch-name:
       separator: "-"
     commit-message:
