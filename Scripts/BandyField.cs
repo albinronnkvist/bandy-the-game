@@ -33,6 +33,9 @@ public partial class BandyField : Node3D
         AddChild(ice);
 
         CreateFieldMarkings();
+
+        CreateGoal(-Length / 2);
+        CreateGoal(Length / 2);
     }
 
     private void CreateFieldMarkings()
@@ -52,6 +55,15 @@ public partial class BandyField : Node3D
 
         CreateArc(new Vector3(-Length / 2, 0, 0), 17f, -90f, 180f);
         CreateArc(new Vector3(Length / 2, 0, 0), 17f, 90f, 180f);
+
+        CreateSpot(Vector3.Zero);
+        CreateSpot(new Vector3(-Length / 2 + 12f, 0, 0));
+        CreateSpot(new Vector3(Length / 2 - 12f, 0, 0));
+
+        CreateArc(new Vector3(-Length / 2, 0, -Width / 2), 1f, 0f, 90f);
+        CreateArc(new Vector3(-Length / 2, 0, Width / 2), 1f, -90f, 90f);
+        CreateArc(new Vector3(Length / 2, 0, -Width / 2), 1f, 90f, 90f);
+        CreateArc(new Vector3(Length / 2, 0, Width / 2), 1f, 180f, 90f);
     }
 
     private void CreateLine(float x, float z, float length, float width)
@@ -103,5 +115,63 @@ public partial class BandyField : Node3D
                 }
             );
         }
+    }
+
+    private void CreateSpot(Vector3 position)
+    {
+        AddChild(
+            new MeshInstance3D
+            {
+                Position = position + new Vector3(0, 0.01f, 0),
+                Mesh = new CylinderMesh
+                {
+                    TopRadius = 0.15f,
+                    BottomRadius = 0.15f,
+                    Height = 0.01f,
+                },
+                MaterialOverride = new StandardMaterial3D
+                {
+                    AlbedoColor = Colors.Red,
+                    ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                },
+            }
+        );
+    }
+
+    private void CreateGoal(float x)
+    {
+        const float goalWidth = 3.5f;
+        const float goalHeight = 2.1f;
+        const float thickness = 0.075f;
+
+        var postSize = new Vector3(thickness, goalHeight + thickness, thickness);
+
+        var postOffset = (goalWidth + thickness) / 2;
+        var postHeight = (goalHeight + thickness) / 2;
+
+        CreateGoalPart(new Vector3(x, postHeight, -postOffset), postSize);
+        CreateGoalPart(new Vector3(x, postHeight, postOffset), postSize);
+
+        CreateGoalPart(
+            new Vector3(x, goalHeight + thickness / 2, 0),
+            new Vector3(thickness, thickness, goalWidth + thickness * 2)
+        );
+    }
+
+    private void CreateGoalPart(Vector3 position, Vector3 size)
+    {
+        var body = new StaticBody3D { Position = position };
+
+        body.AddChild(
+            new MeshInstance3D
+            {
+                Mesh = new BoxMesh { Size = size },
+                MaterialOverride = new StandardMaterial3D { AlbedoColor = Colors.Red },
+            }
+        );
+
+        body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
+
+        AddChild(body);
     }
 }
