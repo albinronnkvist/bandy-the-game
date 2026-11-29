@@ -31,5 +31,37 @@ public partial class BandyField : Node3D
         ice.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
 
         AddChild(ice);
+
+        CreateFieldMarkings();
+    }
+
+    private void CreateFieldMarkings()
+    {
+        // Sidelines
+        CreateLine(0, -Width / 2, Length, 0.1f);
+        CreateLine(0, Width / 2, Length, 0.1f);
+
+        // Goal lines
+        CreateLine(-Length / 2, 0, 0.1f, Width);
+        CreateLine(Length / 2, 0, 0.1f, Width);
+
+        // Centre line
+        CreateLine(0, 0, 0.1f, Width);
+    }
+
+    private void CreateLine(float x, float z, float length, float width)
+    {
+        AddChild(
+            new MeshInstance3D
+            {
+                Position = new Vector3(x, 0.005f, z),
+                Mesh = new BoxMesh { Size = new Vector3(length, 0.01f, width) },
+                MaterialOverride = new StandardMaterial3D
+                {
+                    AlbedoColor = Colors.Red,
+                    ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                },
+            }
+        );
     }
 }
