@@ -7,6 +7,7 @@ public partial class Main : Node3D
     public override void _Ready()
     {
         AddChild(new BandyField());
+        AddChild(new BandyPlayer { Name = "Player" });
 
         var light = new DirectionalLight3D
         {
