@@ -47,6 +47,11 @@ public partial class BandyField : Node3D
 
         // Centre line
         CreateLine(0, 0, 0.1f, Width);
+
+        CreateArc(Vector3.Zero, 5f, 0f, 360f);
+
+        CreateArc(new Vector3(-Length / 2, 0, 0), 17f, -90f, 180f);
+        CreateArc(new Vector3(Length / 2, 0, 0), 17f, 90f, 180f);
     }
 
     private void CreateLine(float x, float z, float length, float width)
@@ -63,5 +68,40 @@ public partial class BandyField : Node3D
                 },
             }
         );
+    }
+
+    private void CreateArc(Vector3 center, float radius, float startAngle, float sweepAngle)
+    {
+        const int segments = 128;
+        const float lineWidth = 0.1f;
+
+        var material = new StandardMaterial3D
+        {
+            AlbedoColor = Colors.Red,
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+        };
+
+        for (var i = 0; i < segments; i++)
+        {
+            var angle = Mathf.DegToRad(startAngle + sweepAngle * (i + 0.5f) / segments);
+
+            var position =
+                center + new Vector3(Mathf.Cos(angle) * radius, 0.005f, Mathf.Sin(angle) * radius);
+
+            var segmentLength = radius * Mathf.DegToRad(sweepAngle) / segments;
+
+            AddChild(
+                new MeshInstance3D
+                {
+                    Position = position,
+                    Rotation = new Vector3(0, -angle, 0),
+                    Mesh = new BoxMesh
+                    {
+                        Size = new Vector3(lineWidth, 0.01f, segmentLength + 0.01f),
+                    },
+                    MaterialOverride = material,
+                }
+            );
+        }
     }
 }
