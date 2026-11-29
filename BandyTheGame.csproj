@@ -1,0 +1,11 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <EnableDynamicLoading>true</EnableDynamicLoading>
+        <PackageId>AlbinRonnkvist.BandyTheGame</PackageId>
+        <RootNamespace>AlbinRonnkvist.BandyTheGame</RootNamespace>
+    </PropertyGroup>
+    <ItemGroup>
+        <Content Include="docs\FIB-OFFICIAL-RULE-BOOK-2023-2024.pdf" />
+    </ItemGroup>
+</Project>
