@@ -5,4 +5,7 @@
         <PackageId>AlbinRonnkvist.BandyTheGame</PackageId>
         <RootNamespace>AlbinRonnkvist.BandyTheGame</RootNamespace>
     </PropertyGroup>
+    <ItemGroup>
+        <Content Include="docs\FIB-OFFICIAL-RULE-BOOK-2023-2024.pdf" />
+    </ItemGroup>
 </Project>

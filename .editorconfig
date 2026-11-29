@@ -9,6 +9,7 @@ indent_size = 4
 
 [*.cs]
 dotnet_diagnostic.CA2000.severity = none
+dotnet_diagnostic.CA2213.severity = none
 
 [*.{yml,yaml}]
 indent_style = space
