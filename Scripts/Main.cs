@@ -7,7 +7,9 @@ public partial class Main : Node3D
     public override void _Ready()
     {
         AddChild(new BandyField());
-        AddChild(new BandyPlayer { Name = "Player" });
+
+        var player = new BandyPlayer { Name = "Player" };
+        AddChild(player);
 
         var light = new DirectionalLight3D
         {
@@ -18,14 +20,13 @@ public partial class Main : Node3D
 
         AddChild(light);
 
-        var camera = new Camera3D
-        {
-            Position = new Vector3(0, 65, 65),
-            Fov = 75,
-            Current = true,
-        };
-
-        AddChild(camera);
-        camera.LookAt(Vector3.Zero);
+        AddChild(
+            new BroadcastCamera
+            {
+                Target = player,
+                Fov = 60f,
+                Current = true,
+            }
+        );
     }
 }
