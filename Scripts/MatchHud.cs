@@ -26,6 +26,8 @@ public partial class MatchHud : CanvasLayer
     /// <inheritdoc />
     public override void _Ready()
     {
+        ProcessMode = ProcessModeEnum.Always;
+
         var bar = new PanelContainer();
         bar.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide);
         bar.OffsetBottom = 60f;

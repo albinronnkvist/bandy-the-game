@@ -73,6 +73,8 @@ public partial class MatchFlow : Node
     /// <inheritdoc />
     public override void _Ready()
     {
+        ProcessMode = ProcessModeEnum.Always;
+
         Field.GoalScored += OnGoalScored;
         Ball.FoulCommitted += OnFoul;
 
@@ -177,7 +179,10 @@ public partial class MatchFlow : Node
         _half = 2;
         _remainingInHalf = HalfLengthMinutes * 60.0;
         _halfBreakRemaining = 0.0;
+
         ResetBallToCentre();
+        GetTree().Paused = false;
+
         Hud.ShowBanner("Half 2", GoalBannerSeconds);
         UpdateHudClock();
     }
@@ -187,14 +192,16 @@ public partial class MatchFlow : Node
         if (_half == 1)
         {
             _halfBreakRemaining = HalfTimeSeconds;
-            Hud.ShowBanner("Half-time", HalfTimeSeconds);
             ResetBallToCentre();
+            Hud.ShowBanner("Half-time", HalfTimeSeconds);
+            GetTree().Paused = true;
         }
         else
         {
             _matchOver = true;
-            Hud.ShowBanner("Full time", 999.0);
             ResetBallToCentre();
+            Hud.ShowBanner("Full time", 999.0);
+            GetTree().Paused = true;
         }
     }
 
