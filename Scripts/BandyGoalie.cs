@@ -32,6 +32,25 @@ public partial class BandyGoalie : CharacterBody3D
     public float MaxLateralSpeed { get; set; } = 6f;
 
     /// <summary>
+    /// Minimum speed the ball is sent out at on a save, so weak shots don't
+    /// dribble back into the net.
+    /// </summary>
+    [Export]
+    public float MinSaveSpeed { get; set; } = 8f;
+
+    /// <summary>
+    /// Multiplier applied to the incoming ball speed on a save.
+    /// </summary>
+    [Export]
+    public float SaveSpeedMultiplier { get; set; } = 1.2f;
+
+    /// <summary>
+    /// Vertical velocity added to a saved ball so it clears sticks.
+    /// </summary>
+    [Export]
+    public float SaveLift { get; set; } = 0.5f;
+
+    /// <summary>
     /// -1 for the west goal, +1 for the east goal.
     /// </summary>
     public int Side { get; set; }
@@ -65,6 +84,58 @@ public partial class BandyGoalie : CharacterBody3D
 
         Velocity = new Vector3(0f, 0f, desiredVz);
         MoveAndSlide();
+
+        TryMakeSave();
+    }
+
+    /// <summary>
+    /// When the ball is in contact with the goalie and heading inward,
+    /// reflects its velocity across the contact normal, biases the rebound
+    /// away from the own goal line, and enforces a minimum save speed.
+    /// </summary>
+    private void TryMakeSave()
+    {
+        if (Ball is null)
+        {
+            return;
+        }
+
+        var toBall = Ball.GlobalPosition - GlobalPosition;
+        var horizontal = new Vector3(toBall.X, 0f, toBall.Z);
+        var contactDistance = BodyRadius + BandyBall.BallRadius + 0.05f;
+
+        if (horizontal.LengthSquared() > contactDistance * contactDistance)
+        {
+            return;
+        }
+
+        if (horizontal.LengthSquared() < Mathf.Epsilon)
+        {
+            return;
+        }
+
+        var normal = horizontal.Normalized();
+        var velocity = Ball.LinearVelocity;
+
+        if (velocity.Dot(normal) >= 0f)
+        {
+            return;
+        }
+
+        var reflected = velocity - 2f * velocity.Dot(normal) * normal;
+        var outward = reflected.Length() > 0.1f ? reflected.Normalized() : normal;
+
+        var inwardSign = -Side;
+        if (Mathf.Sign(outward.X) != inwardSign)
+        {
+            outward.X = Mathf.Abs(outward.X) * inwardSign;
+            outward = outward.Normalized();
+        }
+
+        var speed = Mathf.Max(velocity.Length() * SaveSpeedMultiplier, MinSaveSpeed);
+
+        Ball.LinearVelocity = outward * speed + Vector3.Up * SaveLift;
+        Ball.AngularVelocity = Vector3.Zero;
     }
 
     private void CreateModel()
