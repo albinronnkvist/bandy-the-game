@@ -81,6 +81,31 @@ public partial class BandyPlayer : CharacterBody3D
     public float DribbleSpringStrength { get; set; } = 15f;
 
     /// <summary>
+    /// Minimum pass release speed in metres per second (tap pass).
+    /// </summary>
+    [Export]
+    public float MinPassSpeed { get; set; } = 8f;
+
+    /// <summary>
+    /// Maximum pass release speed in metres per second (fully charged).
+    /// </summary>
+    [Export]
+    public float MaxPassSpeed { get; set; } = 18f;
+
+    /// <summary>
+    /// Time in seconds required to reach <see cref="MaxPassSpeed"/>.
+    /// </summary>
+    [Export]
+    public float MaxPassChargeTime { get; set; } = 0.6f;
+
+    /// <summary>
+    /// Time in seconds the ball is unpickable after release so the player
+    /// can't instantly re-stick it.
+    /// </summary>
+    [Export]
+    public float PickupCooldownSeconds { get; set; } = 0.3f;
+
+    /// <summary>
     /// Ball the player can pick up and carry. Set by the scene before use.
     /// </summary>
     public BandyBall? Ball { get; set; }
@@ -139,10 +164,13 @@ public partial class BandyPlayer : CharacterBody3D
     }
 
     private float _dribbleTime;
+    private float _passChargeTime;
+    private float _pickupCooldown;
 
     /// <summary>
     /// Picks up the ball when it enters the forward pickup cone within range,
-    /// and dribbles a carried ball around a speed-scaled stick-end carry point.
+    /// dribbles a carried ball around a speed-scaled stick-end carry point,
+    /// and releases the ball when the pass input is triggered.
     /// </summary>
     private void UpdatePossession(float delta)
     {
@@ -156,6 +184,17 @@ public partial class BandyPlayer : CharacterBody3D
         if (HasPossession)
         {
             _dribbleTime += delta;
+
+            if (Input.IsActionPressed("action_pass"))
+            {
+                _passChargeTime += delta;
+            }
+
+            if (Input.IsActionJustReleased("action_pass"))
+            {
+                ReleasePass(forward);
+                return;
+            }
 
             var speedFraction = Velocity.Length() / MaxSpeed;
             var lead = CarryLead + speedFraction * DribbleExtraLead;
@@ -173,6 +212,12 @@ public partial class BandyPlayer : CharacterBody3D
             var toCarry = carryPoint - Ball.GlobalPosition;
             Ball.LinearVelocity = Velocity + toCarry * DribbleSpringStrength;
             Ball.AngularVelocity = Vector3.Zero;
+            return;
+        }
+
+        if (_pickupCooldown > 0f)
+        {
+            _pickupCooldown -= delta;
             return;
         }
 
@@ -194,6 +239,29 @@ public partial class BandyPlayer : CharacterBody3D
         }
 
         HasPossession = true;
+    }
+
+    /// <summary>
+    /// Releases the carried ball along <paramref name="forward"/> at a speed
+    /// interpolated from <see cref="MinPassSpeed"/> to <see cref="MaxPassSpeed"/>
+    /// by how long the pass button was held.
+    /// </summary>
+    private void ReleasePass(Vector3 forward)
+    {
+        if (Ball is null)
+        {
+            return;
+        }
+
+        var fraction = Mathf.Clamp(_passChargeTime / MaxPassChargeTime, 0f, 1f);
+        var speed = Mathf.Lerp(MinPassSpeed, MaxPassSpeed, fraction);
+
+        Ball.LinearVelocity = forward * speed;
+        Ball.AngularVelocity = Vector3.Zero;
+
+        HasPossession = false;
+        _passChargeTime = 0f;
+        _pickupCooldown = PickupCooldownSeconds;
     }
 
     /// <summary>
