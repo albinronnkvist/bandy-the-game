@@ -29,7 +29,7 @@ Make the skater feel alive before anything else moves.
 
 - [x] **2.1** Ball `RigidBody3D` with FIB-rough mass, radius and friction; spawn at centre spot.
 - [x] **2.2** Possession trigger on the stick-end: if the player is close and facing the ball, carry it with a lead offset.
-- [ ] **2.3** Dribbling: carried ball drifts around the stick-end, with small random noise and speed-scaled lead distance.
+- [x] **2.3** Dribbling: carried ball drifts around the stick-end, with small random noise and speed-scaled lead distance.
 
 ## M3 — Actions
 

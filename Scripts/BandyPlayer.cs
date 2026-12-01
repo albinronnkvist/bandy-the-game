@@ -56,6 +56,31 @@ public partial class BandyPlayer : CharacterBody3D
     public float PickupRadius { get; set; } = 1.0f;
 
     /// <summary>
+    /// Extra lead distance applied at full speed, added on top of <see cref="CarryLead"/>.
+    /// </summary>
+    [Export]
+    public float DribbleExtraLead { get; set; } = 0.4f;
+
+    /// <summary>
+    /// Lateral jitter amplitude in metres applied to the carry point.
+    /// </summary>
+    [Export]
+    public float DribbleNoiseAmplitude { get; set; } = 0.05f;
+
+    /// <summary>
+    /// Lateral jitter frequency in oscillations per second.
+    /// </summary>
+    [Export]
+    public float DribbleNoiseFrequency { get; set; } = 4f;
+
+    /// <summary>
+    /// Spring stiffness that pulls the carried ball toward the stick-end.
+    /// Higher values hug the stick more tightly.
+    /// </summary>
+    [Export]
+    public float DribbleSpringStrength { get; set; } = 15f;
+
+    /// <summary>
     /// Ball the player can pick up and carry. Set by the scene before use.
     /// </summary>
     public BandyBall? Ball { get; set; }
@@ -110,15 +135,16 @@ public partial class BandyPlayer : CharacterBody3D
         MoveAndSlide();
 
         UpdateFacing((float)delta);
-        UpdatePossession();
+        UpdatePossession((float)delta);
     }
+
+    private float _dribbleTime;
 
     /// <summary>
     /// Picks up the ball when it enters the forward pickup cone within range,
-    /// and keeps a carried ball locked to the stick-end carry point with the
-    /// player's current velocity.
+    /// and dribbles a carried ball around a speed-scaled stick-end carry point.
     /// </summary>
-    private void UpdatePossession()
+    private void UpdatePossession(float delta)
     {
         if (Ball is null)
         {
@@ -126,12 +152,26 @@ public partial class BandyPlayer : CharacterBody3D
         }
 
         var forward = -GlobalTransform.Basis.Z;
-        var carryPoint = GlobalPosition + forward * CarryLead + Vector3.Up * BandyBall.BallRadius;
 
         if (HasPossession)
         {
-            Ball.GlobalPosition = carryPoint;
-            Ball.LinearVelocity = Velocity;
+            _dribbleTime += delta;
+
+            var speedFraction = Velocity.Length() / MaxSpeed;
+            var lead = CarryLead + speedFraction * DribbleExtraLead;
+
+            var right = forward.Cross(Vector3.Up);
+            var lateralNoise =
+                Mathf.Sin(_dribbleTime * DribbleNoiseFrequency * Mathf.Tau) * DribbleNoiseAmplitude;
+
+            var carryPoint =
+                GlobalPosition
+                + forward * lead
+                + right * lateralNoise
+                + Vector3.Up * BandyBall.BallRadius;
+
+            var toCarry = carryPoint - Ball.GlobalPosition;
+            Ball.LinearVelocity = Velocity + toCarry * DribbleSpringStrength;
             Ball.AngularVelocity = Vector3.Zero;
             return;
         }
