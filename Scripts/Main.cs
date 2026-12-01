@@ -6,8 +6,11 @@ public partial class Main : Node3D
 {
     public override void _Ready()
     {
+        var hud = new MatchHud();
+        AddChild(hud);
+
         var field = new BandyField();
-        field.GoalScored += side => GD.Print($"Goal scored (side {side})");
+        field.GoalScored += hud.RegisterGoal;
         AddChild(field);
 
         var ball = new BandyBall { Name = "Ball", Position = new Vector3(0f, 0.1f, 0f) };
