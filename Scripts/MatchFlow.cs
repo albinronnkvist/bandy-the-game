@@ -59,9 +59,6 @@ public partial class MatchFlow : Node
     /// <summary>Player whose possession is dropped on a goal or half transition.</summary>
     public BandyPlayer Player { get; set; } = null!;
 
-    /// <summary>Opponent whose possession is dropped on a goal or half transition.</summary>
-    public BandyOpponent? Opponent { get; set; }
-
     /// <summary>HUD that reflects the score, clock and face-off banner.</summary>
     public MatchHud Hud { get; set; } = null!;
 
@@ -158,8 +155,8 @@ public partial class MatchFlow : Node
 
         Hud.ShowBanner("Out of bounds", OutOfBoundsBannerSeconds);
 
+        Ball.Carrier?.DropPossession();
         Player.DropPossession();
-        Opponent?.DropPossession();
 
         Ball.IsLocked = false;
         Ball.LinearVelocity = Vector3.Zero;
@@ -207,8 +204,8 @@ public partial class MatchFlow : Node
 
     private void ResetBallToCentre()
     {
+        Ball.Carrier?.DropPossession();
         Player.DropPossession();
-        Opponent?.DropPossession();
 
         Ball.IsLocked = false;
         Ball.LinearVelocity = Vector3.Zero;

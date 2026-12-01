@@ -24,20 +24,22 @@ public partial class Main : Node3D
 
         AddChild(player);
 
-        var opponent = new BandyOpponent
-        {
-            Name = "Opponent",
-            Position = new Vector3(15f, 0f, 8f),
-            Ball = ball,
-        };
-
-        AddChild(opponent);
+        AddChild(
+            new BandyTeam
+            {
+                Name = "TeamWest",
+                Side = -1,
+                AttackGoalX = 55f,
+                Ball = ball,
+            }
+        );
 
         AddChild(
-            new BandyTeammate
+            new BandyTeam
             {
-                Name = "Teammate",
-                Position = new Vector3(10f, 0f, -5f),
+                Name = "TeamEast",
+                Side = +1,
+                AttackGoalX = -55f,
                 Ball = ball,
             }
         );
@@ -71,7 +73,6 @@ public partial class Main : Node3D
                 Field = field,
                 Ball = ball,
                 Player = player,
-                Opponent = opponent,
                 Hud = hud,
             }
         );
