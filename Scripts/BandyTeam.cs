@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 
 namespace AlbinRonnkvist.BandyTheGame.Scripts;
@@ -28,9 +29,23 @@ public partial class BandyTeam : Node
     public int Size { get; set; } = 10;
 
     /// <summary>
+    /// How strongly the formation follows the ball's X position.
+    /// </summary>
+    [Export]
+    public float BallInfluence { get; set; } = 0.3f;
+
+    /// <summary>
+    /// Maximum longitudinal shift applied to the formation, in metres.
+    /// </summary>
+    [Export]
+    public float MaxFormationShift { get; set; } = 15f;
+
+    /// <summary>
     /// Ball reference forwarded to every spawned skater.
     /// </summary>
     public BandyBall? Ball { get; set; }
+
+    private readonly List<(BandyOpponent Skater, Vector3 BaseHome)> _slots = new();
 
     /// <inheritdoc />
     public override void _Ready()
@@ -52,6 +67,28 @@ public partial class BandyTeam : Node
             };
 
             AddChild(skater);
+            _slots.Add((skater, position));
+        }
+    }
+
+    /// <inheritdoc />
+    public override void _Process(double delta)
+    {
+        if (Ball is null)
+        {
+            return;
+        }
+
+        var shift = Mathf.Clamp(
+            Ball.GlobalPosition.X * BallInfluence,
+            -MaxFormationShift,
+            MaxFormationShift
+        );
+        var offset = new Vector3(shift, 0f, 0f);
+
+        foreach (var (skater, baseHome) in _slots)
+        {
+            skater.HomePosition = baseHome + offset;
         }
     }
 
