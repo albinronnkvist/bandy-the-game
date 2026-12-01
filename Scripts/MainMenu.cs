@@ -8,11 +8,16 @@ namespace AlbinRonnkvist.BandyTheGame.Scripts;
 public partial class MainMenu : Control
 {
     private const string MatchScenePath = "res://Scenes/Main.tscn";
+    private const string SettingsScenePath = "res://Scenes/Settings.tscn";
 
     /// <inheritdoc />
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+
+        GameSettings.Load();
+        GameSettings.Apply();
+
         BuildLayout();
     }
 
@@ -45,6 +50,10 @@ public partial class MainMenu : Control
         play.Pressed += OnPlay;
         box.AddChild(play);
 
+        var settings = new Button { Text = "Settings", CustomMinimumSize = new Vector2(240f, 44f) };
+        settings.Pressed += OnSettings;
+        box.AddChild(settings);
+
         var quit = new Button { Text = "Quit", CustomMinimumSize = new Vector2(240f, 44f) };
         quit.Pressed += OnQuit;
         box.AddChild(quit);
@@ -53,6 +62,11 @@ public partial class MainMenu : Control
     private void OnPlay()
     {
         GetTree().ChangeSceneToFile(MatchScenePath);
+    }
+
+    private void OnSettings()
+    {
+        GetTree().ChangeSceneToFile(SettingsScenePath);
     }
 
     private void OnQuit()

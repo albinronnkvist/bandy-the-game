@@ -70,7 +70,7 @@ Make the skater feel alive before anything else moves.
 
 ## M9 — Polish
 
-- [~] **9.1** Main menu, pause menu, settings. _(Pause menu and main menu landed; settings pending.)_
+- [x] **9.1** Main menu, pause menu, settings.
 - [ ] **9.2** Controller rebinding UI.
 - [ ] **9.3** Placeholder commentary / crowd SFX.
 - [ ] **9.4** First pass at skater and ice visual fidelity.
