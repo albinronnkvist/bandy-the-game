@@ -39,7 +39,7 @@ Make the skater feel alive before anything else moves.
 
 ## M4 — Goals and score
 
-- [ ] **4.1** Goal trigger volumes inside each net; detect the ball crossing the goal line.
+- [x] **4.1** Goal trigger volumes inside each net; detect the ball crossing the goal line.
 - [ ] **4.2** Score state and a minimal HUD showing both scores and a running clock.
 - [ ] **4.3** Face-off: reset ball to the centre spot after a goal; brief ready phase.
 
