@@ -35,42 +35,45 @@ public partial class BandyTeam : Node
     /// <inheritdoc />
     public override void _Ready()
     {
-        var positions = BuildFormation();
-        var spawnCount = Mathf.Min(Size, positions.Length);
+        var formation = BuildFormation();
+        var spawnCount = Mathf.Min(Size, formation.Length);
 
         for (var i = 0; i < spawnCount; i++)
         {
+            var (position, role) = formation[i];
             var skater = new BandyOpponent
             {
-                Name = $"Skater{i}",
-                Position = positions[i],
+                Name = $"{role}{i}",
+                Position = position,
                 Ball = Ball,
                 AttackGoalX = AttackGoalX,
+                Role = role,
+                HomePosition = position,
             };
 
             AddChild(skater);
         }
     }
 
-    private Vector3[] BuildFormation()
+    private (Vector3 Position, SkaterRole Role)[] BuildFormation()
     {
         var s = Side;
 
-        return new Vector3[]
+        return new (Vector3, SkaterRole)[]
         {
             // Defenders near own goal line
-            new(s * 35f, 0f, -15f),
-            new(s * 35f, 0f, -5f),
-            new(s * 35f, 0f, 5f),
-            new(s * 35f, 0f, 15f),
+            (new Vector3(s * 35f, 0f, -15f), SkaterRole.Back),
+            (new Vector3(s * 35f, 0f, -5f), SkaterRole.Back),
+            (new Vector3(s * 35f, 0f, 5f), SkaterRole.Back),
+            (new Vector3(s * 35f, 0f, 15f), SkaterRole.Back),
             // Midfielders
-            new(s * 20f, 0f, -12f),
-            new(s * 20f, 0f, 0f),
-            new(s * 20f, 0f, 12f),
+            (new Vector3(s * 20f, 0f, -12f), SkaterRole.Mid),
+            (new Vector3(s * 20f, 0f, 0f), SkaterRole.Mid),
+            (new Vector3(s * 20f, 0f, 12f), SkaterRole.Mid),
             // Forwards
-            new(s * 7f, 0f, -10f),
-            new(s * 7f, 0f, 0f),
-            new(s * 7f, 0f, 10f),
+            (new Vector3(s * 7f, 0f, -10f), SkaterRole.Forward),
+            (new Vector3(s * 7f, 0f, 0f), SkaterRole.Forward),
+            (new Vector3(s * 7f, 0f, 10f), SkaterRole.Forward),
         };
     }
 }

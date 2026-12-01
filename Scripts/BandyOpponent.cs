@@ -64,6 +64,19 @@ public partial class BandyOpponent : CharacterBody3D, IBallCarrier
     public float AttackGoalX { get; set; } = -55f;
 
     /// <summary>
+    /// Positional role used to weight home vs ball pursuit.
+    /// </summary>
+    [Export]
+    public SkaterRole Role { get; set; } = SkaterRole.Mid;
+
+    /// <summary>
+    /// Home anchor the skater is pulled back to when not chasing the ball.
+    /// Set externally (typically by <see cref="BandyTeam"/>); falls back to
+    /// the current position when null.
+    /// </summary>
+    public Vector3? HomePosition { get; set; }
+
+    /// <summary>
     /// Time in seconds the ball is unpickable after a drop so the opponent
     /// can't instantly re-stick a ball they just lost.
     /// </summary>
@@ -132,8 +145,8 @@ public partial class BandyOpponent : CharacterBody3D, IBallCarrier
     }
 
     /// <summary>
-    /// Picks a steering target based on current possession state.
-    /// Carrier: drive toward the attack goal. Loose ball or stealing: chase ball.
+    /// Picks a steering target based on possession and role.
+    /// Carrier: attack goal. Off-ball: blend between home anchor and ball by role weight.
     /// </summary>
     private Vector3 ChooseTarget()
     {
@@ -147,8 +160,18 @@ public partial class BandyOpponent : CharacterBody3D, IBallCarrier
             return new Vector3(AttackGoalX, 0f, 0f);
         }
 
-        return Ball.GlobalPosition;
+        var home = HomePosition ?? GlobalPosition;
+        return home.Lerp(Ball.GlobalPosition, BallAttraction(Role));
     }
+
+    private static float BallAttraction(SkaterRole role) =>
+        role switch
+        {
+            SkaterRole.Back => 0.2f,
+            SkaterRole.Mid => 0.6f,
+            SkaterRole.Forward => 0.4f,
+            _ => 0.5f,
+        };
 
     private void SteerToward(Vector3 target, float dt)
     {

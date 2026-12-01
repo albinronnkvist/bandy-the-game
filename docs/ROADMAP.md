@@ -65,7 +65,7 @@ Make the skater feel alive before anything else moves.
 ## M8 — Scale to 11v11
 
 - [x] **8.1** Team container that spawns N skaters at starting positions.
-- [ ] **8.2** Role tags (back/mid/forward) with per-role positioning anchors.
+- [x] **8.2** Role tags (back/mid/forward) with per-role positioning anchors.
 - [ ] **8.3** Simple formation shape that follows the ball's longitudinal position.
 
 ## M9 — Polish
