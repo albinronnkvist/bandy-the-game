@@ -24,6 +24,29 @@ public partial class Main : Node3D
 
         AddChild(player);
 
+        const float creaseOffsetFromGoalLine = 0.5f;
+        var goalieX = field.Length / 2f - creaseOffsetFromGoalLine;
+
+        AddChild(
+            new BandyGoalie
+            {
+                Name = "GoalieWest",
+                Side = -1,
+                Ball = ball,
+                Position = new Vector3(-goalieX, 0f, 0f),
+            }
+        );
+
+        AddChild(
+            new BandyGoalie
+            {
+                Name = "GoalieEast",
+                Side = +1,
+                Ball = ball,
+                Position = new Vector3(goalieX, 0f, 0f),
+            }
+        );
+
         AddChild(
             new MatchFlow
             {

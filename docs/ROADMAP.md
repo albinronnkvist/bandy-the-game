@@ -45,7 +45,7 @@ Make the skater feel alive before anything else moves.
 
 ## M5 — Goalkeeper
 
-- [ ] **5.1** Goalie node tracks ball lateral position inside the crease, with clamped speed.
+- [x] **5.1** Goalie node tracks ball lateral position inside the crease, with clamped speed.
 - [ ] **5.2** Save on contact — ball bounces off the goalie's hitbox.
 - [ ] **5.3** Simple catch-and-release, one puck at a time.
 
