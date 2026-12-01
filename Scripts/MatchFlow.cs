@@ -31,6 +31,25 @@ public partial class MatchFlow : Node
     [Export]
     public double GoalBannerSeconds { get; set; } = 2.0;
 
+    /// <summary>
+    /// How far outside the field rectangle the ball must be before an
+    /// out-of-bounds is called, in metres.
+    /// </summary>
+    [Export]
+    public float OutOfBoundsTolerance { get; set; } = 0.5f;
+
+    /// <summary>
+    /// How far inside the boundary the ball is placed on an OOB reset.
+    /// </summary>
+    [Export]
+    public float OutOfBoundsInset { get; set; } = 1.0f;
+
+    /// <summary>
+    /// Seconds the out-of-bounds banner is shown.
+    /// </summary>
+    [Export]
+    public double OutOfBoundsBannerSeconds { get; set; } = 1.5;
+
     /// <summary>Field whose goal signal drives the flow.</summary>
     public BandyField Field { get; set; } = null!;
 
@@ -88,6 +107,55 @@ public partial class MatchFlow : Node
         }
 
         UpdateHudClock();
+        CheckOutOfBounds();
+    }
+
+    /// <summary>
+    /// Resets the ball to the closest legal spot inside the touchlines when it
+    /// leaves the playing area, excluding the goal mouth so a scored goal is
+    /// not misread as OOB.
+    /// </summary>
+    private void CheckOutOfBounds()
+    {
+        var pos = Ball.GlobalPosition;
+        var halfLength = Field.Length / 2f;
+        var halfWidth = Field.Width / 2f;
+        var goalMouthHalf = BandyField.GoalWidth / 2f;
+
+        var outX = Mathf.Abs(pos.X) > halfLength + OutOfBoundsTolerance;
+        var outZ = Mathf.Abs(pos.Z) > halfWidth + OutOfBoundsTolerance;
+
+        if (!outX && !outZ)
+        {
+            return;
+        }
+
+        // Crossing the end line within the goal mouth is a goal, handled elsewhere.
+        if (outX && !outZ && Mathf.Abs(pos.Z) <= goalMouthHalf)
+        {
+            return;
+        }
+
+        var insetX = Mathf.Clamp(
+            pos.X,
+            -halfLength + OutOfBoundsInset,
+            halfLength - OutOfBoundsInset
+        );
+        var insetZ = Mathf.Clamp(
+            pos.Z,
+            -halfWidth + OutOfBoundsInset,
+            halfWidth - OutOfBoundsInset
+        );
+
+        Hud.ShowBanner("Out of bounds", OutOfBoundsBannerSeconds);
+
+        Player.DropPossession();
+        Opponent?.DropPossession();
+
+        Ball.IsLocked = false;
+        Ball.LinearVelocity = Vector3.Zero;
+        Ball.AngularVelocity = Vector3.Zero;
+        Ball.GlobalPosition = new Vector3(insetX, 0.1f, insetZ);
     }
 
     private void OnGoalScored(int side)

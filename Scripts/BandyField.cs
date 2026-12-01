@@ -48,7 +48,10 @@ public partial class BandyField : Node3D
     private const float FreeStrokeCircleRadius = 5f;
 
     // Goal dimensions
-    private const float GoalWidth = 3.5f;
+    /// <summary>
+    /// Width of the goal mouth in metres (FIB regulation).
+    /// </summary>
+    public const float GoalWidth = 3.5f;
     private const float GoalHeight = 2.1f;
     private const float GoalUpperDepth = 1f;
     private const float GoalLowerDepth = 2f;
