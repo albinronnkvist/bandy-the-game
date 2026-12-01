@@ -44,6 +44,19 @@ public partial class BandyBall : RigidBody3D
     public IBallCarrier? Carrier { get; private set; }
 
     /// <summary>
+    /// Fires when a non-carrier contacts the carrier from behind (a foul).
+    /// </summary>
+    public event System.EventHandler? FoulCommitted;
+
+    /// <summary>
+    /// Reports a foul so listeners (HUD, match flow) can react.
+    /// </summary>
+    public void ReportFoul()
+    {
+        FoulCommitted?.Invoke(this, System.EventArgs.Empty);
+    }
+
+    /// <summary>
     /// Attempts to transfer possession to <paramref name="carrier"/>, dropping
     /// the previous carrier on success. Returns false when the ball is locked
     /// by something that overrides normal possession (e.g. goalie hold).

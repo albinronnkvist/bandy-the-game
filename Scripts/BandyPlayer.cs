@@ -125,6 +125,13 @@ public partial class BandyPlayer : CharacterBody3D, IBallCarrier
     public float PickupCooldownSeconds { get; set; } = 0.3f;
 
     /// <summary>
+    /// Pickup penalty applied to a player who commits a foul (from-behind
+    /// contact with the carrier). Longer than the normal pickup cooldown.
+    /// </summary>
+    [Export]
+    public float FoulPenaltySeconds { get; set; } = 2f;
+
+    /// <summary>
     /// Ball the player can pick up and carry. Set by the scene before use.
     /// </summary>
     public BandyBall? Ball { get; set; }
@@ -199,8 +206,9 @@ public partial class BandyPlayer : CharacterBody3D, IBallCarrier
     }
 
     /// <summary>
-    /// Scans the frame's slide collisions for the current ball carrier and
-    /// takes possession on contact.
+    /// Scans the frame's slide collisions for the current ball carrier.
+    /// A contact from behind is a foul (penalty, no steal); from the front
+    /// or side is a clean tackle and takes possession.
     /// </summary>
     private void TryStealOnContact()
     {
@@ -214,6 +222,13 @@ public partial class BandyPlayer : CharacterBody3D, IBallCarrier
             var collider = GetSlideCollision(i).GetCollider();
             if (collider is IBallCarrier carrier && carrier == Ball.Carrier && carrier != this)
             {
+                if (IsApproachFromBehind(carrier))
+                {
+                    _pickupCooldown = Mathf.Max(_pickupCooldown, FoulPenaltySeconds);
+                    Ball.ReportFoul();
+                    return;
+                }
+
                 if (Ball.TryClaim(this))
                 {
                     HasPossession = true;
@@ -222,6 +237,27 @@ public partial class BandyPlayer : CharacterBody3D, IBallCarrier
                 return;
             }
         }
+    }
+
+    /// <summary>
+    /// True when this body is roughly behind <paramref name="carrier"/> relative
+    /// to the carrier's facing direction.
+    /// </summary>
+    private bool IsApproachFromBehind(IBallCarrier carrier)
+    {
+        if (carrier is not Node3D node)
+        {
+            return false;
+        }
+
+        var toCarrier = carrier.GlobalPosition - GlobalPosition;
+        if (toCarrier.LengthSquared() < Mathf.Epsilon)
+        {
+            return false;
+        }
+
+        var carrierForward = -node.GlobalTransform.Basis.Z;
+        return toCarrier.Normalized().Dot(carrierForward) > 0.3f;
     }
 
     private float _dribbleTime;

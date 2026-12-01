@@ -74,8 +74,15 @@ public partial class MatchFlow : Node
     public override void _Ready()
     {
         Field.GoalScored += OnGoalScored;
+        Ball.FoulCommitted += OnFoul;
+
         _remainingInHalf = HalfLengthMinutes * 60.0;
         UpdateHudClock();
+    }
+
+    private void OnFoul(object? sender, System.EventArgs e)
+    {
+        Hud.ShowBanner("Foul", 1.0);
     }
 
     /// <inheritdoc />

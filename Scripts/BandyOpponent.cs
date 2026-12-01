@@ -71,6 +71,12 @@ public partial class BandyOpponent : CharacterBody3D, IBallCarrier
     public float PickupCooldownSeconds { get; set; } = 0.3f;
 
     /// <summary>
+    /// Pickup penalty applied to an opponent who commits a foul.
+    /// </summary>
+    [Export]
+    public float FoulPenaltySeconds { get; set; } = 2f;
+
+    /// <summary>
     /// The ball being pursued.
     /// </summary>
     public BandyBall? Ball { get; set; }
@@ -172,6 +178,13 @@ public partial class BandyOpponent : CharacterBody3D, IBallCarrier
             var collider = GetSlideCollision(i).GetCollider();
             if (collider is IBallCarrier carrier && carrier == Ball.Carrier && carrier != this)
             {
+                if (IsApproachFromBehind(carrier))
+                {
+                    _pickupCooldown = Mathf.Max(_pickupCooldown, FoulPenaltySeconds);
+                    Ball.ReportFoul();
+                    return;
+                }
+
                 if (Ball.TryClaim(this))
                 {
                     HasPossession = true;
@@ -180,6 +193,23 @@ public partial class BandyOpponent : CharacterBody3D, IBallCarrier
                 return;
             }
         }
+    }
+
+    private bool IsApproachFromBehind(IBallCarrier carrier)
+    {
+        if (carrier is not Node3D node)
+        {
+            return false;
+        }
+
+        var toCarrier = carrier.GlobalPosition - GlobalPosition;
+        if (toCarrier.LengthSquared() < Mathf.Epsilon)
+        {
+            return false;
+        }
+
+        var carrierForward = -node.GlobalTransform.Basis.Z;
+        return toCarrier.Normalized().Dot(carrierForward) > 0.3f;
     }
 
     private void UpdatePossession()
