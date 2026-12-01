@@ -24,6 +24,15 @@ public partial class Main : Node3D
 
         AddChild(player);
 
+        AddChild(
+            new BandyOpponent
+            {
+                Name = "Opponent",
+                Position = new Vector3(15f, 0f, 8f),
+                Ball = ball,
+            }
+        );
+
         const float creaseOffsetFromGoalLine = 0.5f;
         var goalieX = field.Length / 2f - creaseOffsetFromGoalLine;
 
