@@ -8,11 +8,17 @@ public partial class Main : Node3D
     {
         AddChild(new BandyField());
 
-        var player = new BandyPlayer { Name = "Player", Position = new Vector3(-3f, 0f, 0f) };
+        var ball = new BandyBall { Name = "Ball", Position = new Vector3(0f, 0.1f, 0f) };
+        AddChild(ball);
+
+        var player = new BandyPlayer
+        {
+            Name = "Player",
+            Position = new Vector3(-3f, 0f, 0f),
+            Ball = ball,
+        };
 
         AddChild(player);
-
-        AddChild(new BandyBall { Name = "Ball", Position = new Vector3(0f, 0.1f, 0f) });
 
         var light = new DirectionalLight3D
         {

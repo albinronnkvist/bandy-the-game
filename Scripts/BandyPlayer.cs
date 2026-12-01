@@ -44,9 +44,37 @@ public partial class BandyPlayer : CharacterBody3D
     public float TurnRate { get; set; } = Mathf.Pi * 2f;
 
     /// <summary>
+    /// Distance from the body to the carry point ahead of the stick.
+    /// </summary>
+    [Export]
+    public float CarryLead { get; set; } = 0.7f;
+
+    /// <summary>
+    /// Maximum horizontal distance at which the ball can be picked up.
+    /// </summary>
+    [Export]
+    public float PickupRadius { get; set; } = 1.0f;
+
+    /// <summary>
+    /// Ball the player can pick up and carry. Set by the scene before use.
+    /// </summary>
+    public BandyBall? Ball { get; set; }
+
+    /// <summary>
+    /// True while the player is carrying the ball.
+    /// </summary>
+    public bool HasPossession { get; private set; }
+
+    /// <summary>
     /// Horizontal speed below which the body keeps its current facing.
     /// </summary>
     private const float FacingSpeedThreshold = 0.1f;
+
+    /// <summary>
+    /// Minimum cosine between facing and the direction to the ball for a pickup.
+    /// Roughly a 60 degree cone in front of the player.
+    /// </summary>
+    private const float PickupFacingDot = 0.5f;
 
     /// <inheritdoc />
     public override void _Ready()
@@ -82,6 +110,50 @@ public partial class BandyPlayer : CharacterBody3D
         MoveAndSlide();
 
         UpdateFacing((float)delta);
+        UpdatePossession();
+    }
+
+    /// <summary>
+    /// Picks up the ball when it enters the forward pickup cone within range,
+    /// and keeps a carried ball locked to the stick-end carry point with the
+    /// player's current velocity.
+    /// </summary>
+    private void UpdatePossession()
+    {
+        if (Ball is null)
+        {
+            return;
+        }
+
+        var forward = -GlobalTransform.Basis.Z;
+        var carryPoint = GlobalPosition + forward * CarryLead + Vector3.Up * BandyBall.BallRadius;
+
+        if (HasPossession)
+        {
+            Ball.GlobalPosition = carryPoint;
+            Ball.LinearVelocity = Velocity;
+            Ball.AngularVelocity = Vector3.Zero;
+            return;
+        }
+
+        var toBall = Ball.GlobalPosition - GlobalPosition;
+        var horizontalToBall = new Vector3(toBall.X, 0f, toBall.Z);
+        if (horizontalToBall.LengthSquared() > PickupRadius * PickupRadius)
+        {
+            return;
+        }
+
+        if (horizontalToBall.LengthSquared() < Mathf.Epsilon)
+        {
+            return;
+        }
+
+        if (forward.Dot(horizontalToBall.Normalized()) < PickupFacingDot)
+        {
+            return;
+        }
+
+        HasPossession = true;
     }
 
     /// <summary>
