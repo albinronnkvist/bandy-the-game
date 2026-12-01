@@ -79,6 +79,15 @@ public partial class Main : Node3D
             }
         );
 
+        AddChild(
+            new MatchAudio
+            {
+                Name = "MatchAudio",
+                Field = field,
+                Ball = ball,
+            }
+        );
+
         var light = new DirectionalLight3D
         {
             RotationDegrees = new Vector3(-60, -30, 0),

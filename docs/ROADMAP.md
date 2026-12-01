@@ -72,7 +72,7 @@ Make the skater feel alive before anything else moves.
 
 - [x] **9.1** Main menu, pause menu, settings.
 - [x] **9.2** Controller rebinding UI. _(Keyboard rebinding only; gamepad buttons stay as declared in project.godot.)_
-- [ ] **9.3** Placeholder commentary / crowd SFX.
+- [x] **9.3** Placeholder commentary / crowd SFX. _(Wiring + log cues; drop audio assets into res://Assets/audio/ and assign streams on the MatchAudio players.)_
 - [ ] **9.4** First pass at skater and ice visual fidelity.
 
 ## Out of scope for now
