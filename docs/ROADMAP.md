@@ -20,8 +20,8 @@ See [Game design](GAME_DESIGN.md) for the overall vision.
 
 Make the skater feel alive before anything else moves.
 
-- [~] **1.1** Face direction of travel. Smoothly rotate the body around Y toward the current velocity; freeze facing when nearly stationary.
-- [ ] **1.2** Sprint input (`move_sprint`, default Shift / right trigger) raising max speed while held; add a stamina cap later.
+- [x] **1.1** Face direction of travel. Smoothly rotate the body around Y toward the current velocity; freeze facing when nearly stationary.
+- [~] **1.2** Sprint input (`move_sprint`, default Shift / right trigger) raising max speed while held; add a stamina cap later.
 - [ ] **1.3** Hard brake input (`move_brake`, default Space / left trigger) using a higher deceleration than coast.
 - [ ] **1.4** Broadcast-style follow camera: anchor behind and above the player, smoothed position and look-at.
 

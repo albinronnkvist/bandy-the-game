@@ -14,6 +14,12 @@ public partial class BandyPlayer : CharacterBody3D
     public float MaxSpeed { get; set; } = 10f;
 
     /// <summary>
+    /// Multiplier applied to <see cref="MaxSpeed"/> while the sprint input is held.
+    /// </summary>
+    [Export]
+    public float SprintMultiplier { get; set; } = 1.5f;
+
+    /// <summary>
     /// Skating acceleration in metres per second squared.
     /// </summary>
     [Export]
@@ -50,8 +56,12 @@ public partial class BandyPlayer : CharacterBody3D
     {
         var input = Input.GetVector("move_left", "move_right", "move_forward", "move_backward");
 
+        var currentMaxSpeed = Input.IsActionPressed("move_sprint")
+            ? MaxSpeed * SprintMultiplier
+            : MaxSpeed;
+
         var direction = new Vector3(input.X, 0, input.Y);
-        var targetVelocity = direction * MaxSpeed;
+        var targetVelocity = direction * currentMaxSpeed;
         var rate = input.LengthSquared() > 0 ? Acceleration : Deceleration;
 
         Velocity = Velocity.MoveToward(targetVelocity, rate * (float)delta);
