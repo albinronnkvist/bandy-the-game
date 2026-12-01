@@ -6,6 +6,9 @@
         <RootNamespace>AlbinRonnkvist.BandyTheGame</RootNamespace>
     </PropertyGroup>
     <ItemGroup>
+        <Content Include="docs\DEVELOPMENT.md" />
         <Content Include="docs\FIB-OFFICIAL-RULE-BOOK-2023-2024.pdf" />
+        <Content Include="docs\GAME_DESIGN.md" />
+        <Content Include="docs\GODOT.md" />
     </ItemGroup>
 </Project>
