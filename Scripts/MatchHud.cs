@@ -23,6 +23,8 @@ public partial class MatchHud : CanvasLayer
     public double ElapsedSeconds { get; private set; }
 
     private Label _label = null!;
+    private Label _banner = null!;
+    private double _bannerTimer;
 
     /// <inheritdoc />
     public override void _Ready()
@@ -38,13 +40,44 @@ public partial class MatchHud : CanvasLayer
         _label = new Label { Text = BuildText() };
         _label.AddThemeFontSizeOverride("font_size", 28);
         row.AddChild(_label);
+
+        _banner = new Label
+        {
+            Text = string.Empty,
+            HorizontalAlignment = HorizontalAlignment.Center,
+        };
+        _banner.AnchorLeft = 0f;
+        _banner.AnchorRight = 1f;
+        _banner.AnchorTop = 0.35f;
+        _banner.AnchorBottom = 0.45f;
+        _banner.AddThemeFontSizeOverride("font_size", 72);
+        AddChild(_banner);
     }
 
     /// <inheritdoc />
     public override void _Process(double delta)
     {
         ElapsedSeconds += delta;
+
+        if (_bannerTimer > 0.0)
+        {
+            _bannerTimer -= delta;
+            if (_bannerTimer <= 0.0)
+            {
+                _banner.Text = string.Empty;
+            }
+        }
+
         Refresh();
+    }
+
+    /// <summary>
+    /// Shows a large centred banner for <paramref name="seconds"/> seconds.
+    /// </summary>
+    public void ShowBanner(string text, double seconds)
+    {
+        _banner.Text = text;
+        _bannerTimer = seconds;
     }
 
     /// <summary>

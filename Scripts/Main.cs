@@ -10,7 +10,6 @@ public partial class Main : Node3D
         AddChild(hud);
 
         var field = new BandyField();
-        field.GoalScored += hud.RegisterGoal;
         AddChild(field);
 
         var ball = new BandyBall { Name = "Ball", Position = new Vector3(0f, 0.1f, 0f) };
@@ -24,6 +23,16 @@ public partial class Main : Node3D
         };
 
         AddChild(player);
+
+        AddChild(
+            new MatchFlow
+            {
+                Field = field,
+                Ball = ball,
+                Player = player,
+                Hud = hud,
+            }
+        );
 
         var light = new DirectionalLight3D
         {

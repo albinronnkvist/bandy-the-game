@@ -135,6 +135,19 @@ public partial class BandyPlayer : CharacterBody3D
     public bool HasPossession { get; private set; }
 
     /// <summary>
+    /// Drops possession without releasing the ball with velocity. Resets charges
+    /// and applies the pickup cooldown so the player can't instantly re-stick
+    /// a ball that has been externally relocated (face-off, out of bounds).
+    /// </summary>
+    public void DropPossession()
+    {
+        HasPossession = false;
+        _passChargeTime = 0f;
+        _shotChargeTime = 0f;
+        _pickupCooldown = PickupCooldownSeconds;
+    }
+
+    /// <summary>
     /// Horizontal speed below which the body keeps its current facing.
     /// </summary>
     private const float FacingSpeedThreshold = 0.1f;
