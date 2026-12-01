@@ -57,7 +57,7 @@ Make the skater feel alive before anything else moves.
 
 ## M7 — Match flow
 
-- [ ] **7.1** Match clock (two halves, configurable minutes).
+- [x] **7.1** Match clock (two halves, configurable minutes).
 - [ ] **7.2** Out-of-bounds detection and face-off at closest legal spot.
 - [ ] **7.3** Free stroke on foul (hitbox overlap while opponent holds the ball).
 - [ ] **7.4** End-of-half / end-of-match states.

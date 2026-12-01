@@ -17,14 +17,11 @@ public partial class MatchHud : CanvasLayer
     /// </summary>
     public int ScoreEast { get; private set; }
 
-    /// <summary>
-    /// Elapsed match time in seconds since the HUD entered the tree.
-    /// </summary>
-    public double ElapsedSeconds { get; private set; }
-
     private Label _label = null!;
     private Label _banner = null!;
     private double _bannerTimer;
+    private string _halfLabel = "H1";
+    private double _clockSeconds;
 
     /// <inheritdoc />
     public override void _Ready()
@@ -57,8 +54,6 @@ public partial class MatchHud : CanvasLayer
     /// <inheritdoc />
     public override void _Process(double delta)
     {
-        ElapsedSeconds += delta;
-
         if (_bannerTimer > 0.0)
         {
             _bannerTimer -= delta;
@@ -67,8 +62,6 @@ public partial class MatchHud : CanvasLayer
                 _banner.Text = string.Empty;
             }
         }
-
-        Refresh();
     }
 
     /// <summary>
@@ -78,6 +71,17 @@ public partial class MatchHud : CanvasLayer
     {
         _banner.Text = text;
         _bannerTimer = seconds;
+    }
+
+    /// <summary>
+    /// Sets the half label (e.g. "H1") and remaining-time clock.
+    /// Driven externally so the HUD doesn't own game time.
+    /// </summary>
+    public void SetClock(string halfLabel, double secondsRemaining)
+    {
+        _halfLabel = halfLabel;
+        _clockSeconds = Mathf.Max(0.0, secondsRemaining);
+        Refresh();
     }
 
     /// <summary>
@@ -105,8 +109,8 @@ public partial class MatchHud : CanvasLayer
 
     private string BuildText()
     {
-        var minutes = (int)(ElapsedSeconds / 60.0);
-        var seconds = (int)(ElapsedSeconds % 60.0);
-        return $"{minutes:00}:{seconds:00}   West {ScoreWest} - {ScoreEast} East";
+        var minutes = (int)(_clockSeconds / 60.0);
+        var seconds = (int)(_clockSeconds % 60.0);
+        return $"{_halfLabel}  {minutes:00}:{seconds:00}   West {ScoreWest} - {ScoreEast} East";
     }
 }
