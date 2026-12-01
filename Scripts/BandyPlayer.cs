@@ -5,7 +5,7 @@ namespace AlbinRonnkvist.BandyTheGame.Scripts;
 /// <summary>
 /// Represents a controllable bandy player with momentum-based skating.
 /// </summary>
-public partial class BandyPlayer : CharacterBody3D
+public partial class BandyPlayer : CharacterBody3D, IBallCarrier
 {
     /// <summary>
     /// Maximum skating speed in metres per second.
@@ -137,7 +137,8 @@ public partial class BandyPlayer : CharacterBody3D
     /// <summary>
     /// Drops possession without releasing the ball with velocity. Resets charges
     /// and applies the pickup cooldown so the player can't instantly re-stick
-    /// a ball that has been externally relocated (face-off, out of bounds).
+    /// a ball that has been externally relocated (face-off, out of bounds)
+    /// or stolen by another carrier.
     /// </summary>
     public void DropPossession()
     {
@@ -145,6 +146,7 @@ public partial class BandyPlayer : CharacterBody3D
         _passChargeTime = 0f;
         _shotChargeTime = 0f;
         _pickupCooldown = PickupCooldownSeconds;
+        Ball?.ReleaseFrom(this);
     }
 
     /// <summary>
@@ -192,7 +194,34 @@ public partial class BandyPlayer : CharacterBody3D
         MoveAndSlide();
 
         UpdateFacing((float)delta);
+        TryStealOnContact();
         UpdatePossession((float)delta);
+    }
+
+    /// <summary>
+    /// Scans the frame's slide collisions for the current ball carrier and
+    /// takes possession on contact.
+    /// </summary>
+    private void TryStealOnContact()
+    {
+        if (Ball is null || HasPossession || Ball.Carrier is null || Ball.IsLocked)
+        {
+            return;
+        }
+
+        for (var i = 0; i < GetSlideCollisionCount(); i++)
+        {
+            var collider = GetSlideCollision(i).GetCollider();
+            if (collider is IBallCarrier carrier && carrier == Ball.Carrier && carrier != this)
+            {
+                if (Ball.TryClaim(this))
+                {
+                    HasPossession = true;
+                }
+
+                return;
+            }
+        }
     }
 
     private float _dribbleTime;
@@ -279,15 +308,18 @@ public partial class BandyPlayer : CharacterBody3D
                 + right * lateralNoise
                 + Vector3.Up * BandyBall.BallRadius;
 
-            var toCarry = carryPoint - Ball.GlobalPosition;
-            Ball.LinearVelocity = Velocity + toCarry * DribbleSpringStrength;
-            Ball.AngularVelocity = Vector3.Zero;
+            Ball.DribbleTo(carryPoint, Velocity, DribbleSpringStrength);
             return;
         }
 
         if (_pickupCooldown > 0f)
         {
             _pickupCooldown -= delta;
+            return;
+        }
+
+        if (Ball.Carrier is not null && Ball.Carrier != this)
+        {
             return;
         }
 
@@ -308,7 +340,10 @@ public partial class BandyPlayer : CharacterBody3D
             return;
         }
 
-        HasPossession = true;
+        if (Ball.TryClaim(this))
+        {
+            HasPossession = true;
+        }
     }
 
     /// <summary>
@@ -332,6 +367,7 @@ public partial class BandyPlayer : CharacterBody3D
         var fraction = Mathf.Clamp(charge / maxCharge, 0f, 1f);
         var speed = Mathf.Lerp(minSpeed, maxSpeed, fraction);
 
+        Ball.ReleaseFrom(this);
         Ball.LinearVelocity = forward * speed;
         Ball.AngularVelocity = Vector3.Zero;
 

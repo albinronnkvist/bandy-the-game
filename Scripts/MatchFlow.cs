@@ -28,6 +28,9 @@ public partial class MatchFlow : Node
     /// <summary>Player whose possession is dropped on a goal.</summary>
     public BandyPlayer Player { get; set; } = null!;
 
+    /// <summary>Opponent whose possession is dropped on a goal.</summary>
+    public BandyOpponent? Opponent { get; set; }
+
     /// <summary>HUD that reflects the score and face-off banner.</summary>
     public MatchHud Hud { get; set; } = null!;
 
@@ -43,6 +46,7 @@ public partial class MatchFlow : Node
         Hud.ShowBanner("GOAL!", GoalBannerSeconds);
 
         Player.DropPossession();
+        Opponent?.DropPossession();
 
         Ball.IsLocked = false;
         Ball.LinearVelocity = Vector3.Zero;

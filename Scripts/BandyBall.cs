@@ -38,6 +38,59 @@ public partial class BandyBall : RigidBody3D
     /// </summary>
     public bool IsLocked { get; set; }
 
+    /// <summary>
+    /// The current carrier, or null when the ball is loose.
+    /// </summary>
+    public IBallCarrier? Carrier { get; private set; }
+
+    /// <summary>
+    /// Attempts to transfer possession to <paramref name="carrier"/>, dropping
+    /// the previous carrier on success. Returns false when the ball is locked
+    /// by something that overrides normal possession (e.g. goalie hold).
+    /// </summary>
+    public bool TryClaim(IBallCarrier carrier)
+    {
+        if (IsLocked)
+        {
+            return false;
+        }
+
+        if (Carrier == carrier)
+        {
+            return true;
+        }
+
+        var previous = Carrier;
+        Carrier = carrier;
+        previous?.DropPossession();
+
+        LinearVelocity = Vector3.Zero;
+        AngularVelocity = Vector3.Zero;
+        return true;
+    }
+
+    /// <summary>
+    /// Clears the carrier if it matches <paramref name="carrier"/>. Safe to
+    /// call when another carrier has already taken over.
+    /// </summary>
+    public void ReleaseFrom(IBallCarrier carrier)
+    {
+        if (Carrier == carrier)
+        {
+            Carrier = null;
+        }
+    }
+
+    /// <summary>
+    /// Drives the ball toward <paramref name="carryPoint"/> using a spring
+    /// biased by the carrier's own velocity so the ball trails naturally.
+    /// </summary>
+    public void DribbleTo(Vector3 carryPoint, Vector3 carrierVelocity, float springStrength)
+    {
+        LinearVelocity = carrierVelocity + (carryPoint - GlobalPosition) * springStrength;
+        AngularVelocity = Vector3.Zero;
+    }
+
     /// <inheritdoc />
     public override void _Ready()
     {

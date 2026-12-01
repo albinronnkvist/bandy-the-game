@@ -7,7 +7,7 @@ namespace AlbinRonnkvist.BandyTheGame.Scripts;
 /// means it curves toward the target rather than snapping to a straight line,
 /// giving a crude pursuit arc.
 /// </summary>
-public partial class BandyOpponent : CharacterBody3D
+public partial class BandyOpponent : CharacterBody3D, IBallCarrier
 {
     /// <summary>
     /// Maximum skating speed in metres per second.
@@ -40,11 +40,61 @@ public partial class BandyOpponent : CharacterBody3D
     public float ArrivalRadius { get; set; } = 0.8f;
 
     /// <summary>
+    /// Distance from the body to the carry point ahead of the stick while carrying.
+    /// </summary>
+    [Export]
+    public float CarryLead { get; set; } = 0.7f;
+
+    /// <summary>
+    /// Maximum horizontal distance at which a loose ball can be picked up.
+    /// </summary>
+    [Export]
+    public float PickupRadius { get; set; } = 1.0f;
+
+    /// <summary>
+    /// Spring stiffness that pulls the carried ball toward the stick-end.
+    /// </summary>
+    [Export]
+    public float DribbleSpringStrength { get; set; } = 15f;
+
+    /// <summary>
+    /// Target X the opponent dribbles toward when in possession (their attack goal).
+    /// </summary>
+    [Export]
+    public float AttackGoalX { get; set; } = -55f;
+
+    /// <summary>
+    /// Time in seconds the ball is unpickable after a drop so the opponent
+    /// can't instantly re-stick a ball they just lost.
+    /// </summary>
+    [Export]
+    public float PickupCooldownSeconds { get; set; } = 0.3f;
+
+    /// <summary>
     /// The ball being pursued.
     /// </summary>
     public BandyBall? Ball { get; set; }
 
+    /// <summary>
+    /// True while the opponent is carrying the ball.
+    /// </summary>
+    public bool HasPossession { get; private set; }
+
     private const float FacingSpeedThreshold = 0.1f;
+    private const float PickupFacingDot = 0.5f;
+
+    private float _pickupCooldown;
+
+    /// <summary>
+    /// Drops possession and starts the pickup cooldown. Called when the ball
+    /// is stolen or externally relocated.
+    /// </summary>
+    public void DropPossession()
+    {
+        HasPossession = false;
+        _pickupCooldown = PickupCooldownSeconds;
+        Ball?.ReleaseFrom(this);
+    }
 
     /// <inheritdoc />
     public override void _Ready()
@@ -60,30 +110,126 @@ public partial class BandyOpponent : CharacterBody3D
     {
         var dt = (float)delta;
 
-        if (Ball is not null)
+        if (_pickupCooldown > 0f)
         {
-            var toBall = Ball.GlobalPosition - GlobalPosition;
-            var horizontal = new Vector3(toBall.X, 0f, toBall.Z);
-            var distance = horizontal.Length();
+            _pickupCooldown -= dt;
+        }
 
-            if (distance > ArrivalRadius && distance > Mathf.Epsilon)
-            {
-                var desired = horizontal.Normalized() * MaxSpeed;
-                Velocity = Velocity.MoveToward(desired, Acceleration * dt);
-            }
-            else
-            {
-                Velocity = Velocity.MoveToward(Vector3.Zero, Deceleration * dt);
-            }
+        var target = ChooseTarget();
+        SteerToward(target, dt);
+
+        MoveAndSlide();
+
+        UpdateFacing(dt);
+        TryStealOnContact();
+        UpdatePossession();
+    }
+
+    /// <summary>
+    /// Picks a steering target based on current possession state.
+    /// Carrier: drive toward the attack goal. Loose ball or stealing: chase ball.
+    /// </summary>
+    private Vector3 ChooseTarget()
+    {
+        if (Ball is null)
+        {
+            return GlobalPosition;
+        }
+
+        if (HasPossession)
+        {
+            return new Vector3(AttackGoalX, 0f, 0f);
+        }
+
+        return Ball.GlobalPosition;
+    }
+
+    private void SteerToward(Vector3 target, float dt)
+    {
+        var horizontal = new Vector3(target.X - GlobalPosition.X, 0f, target.Z - GlobalPosition.Z);
+        var distance = horizontal.Length();
+
+        if (distance > ArrivalRadius && distance > Mathf.Epsilon)
+        {
+            var desired = horizontal.Normalized() * MaxSpeed;
+            Velocity = Velocity.MoveToward(desired, Acceleration * dt);
         }
         else
         {
             Velocity = Velocity.MoveToward(Vector3.Zero, Deceleration * dt);
         }
+    }
 
-        MoveAndSlide();
+    private void TryStealOnContact()
+    {
+        if (Ball is null || HasPossession || Ball.Carrier is null || Ball.IsLocked)
+        {
+            return;
+        }
 
-        UpdateFacing(dt);
+        for (var i = 0; i < GetSlideCollisionCount(); i++)
+        {
+            var collider = GetSlideCollision(i).GetCollider();
+            if (collider is IBallCarrier carrier && carrier == Ball.Carrier && carrier != this)
+            {
+                if (Ball.TryClaim(this))
+                {
+                    HasPossession = true;
+                }
+
+                return;
+            }
+        }
+    }
+
+    private void UpdatePossession()
+    {
+        if (Ball is null || Ball.IsLocked)
+        {
+            if (HasPossession)
+            {
+                DropPossession();
+            }
+
+            return;
+        }
+
+        var forward = -GlobalTransform.Basis.Z;
+
+        if (HasPossession)
+        {
+            var carryPoint =
+                GlobalPosition + forward * CarryLead + Vector3.Up * BandyBall.BallRadius;
+            Ball.DribbleTo(carryPoint, Velocity, DribbleSpringStrength);
+            return;
+        }
+
+        if (_pickupCooldown > 0f || Ball.Carrier is not null)
+        {
+            return;
+        }
+
+        var toBall = Ball.GlobalPosition - GlobalPosition;
+        var horizontalToBall = new Vector3(toBall.X, 0f, toBall.Z);
+        if (horizontalToBall.LengthSquared() > PickupRadius * PickupRadius)
+        {
+            return;
+        }
+
+        if (horizontalToBall.LengthSquared() < Mathf.Epsilon)
+        {
+            return;
+        }
+
+        if (forward.Dot(horizontalToBall.Normalized()) < PickupFacingDot)
+        {
+            return;
+        }
+
+        if (Ball.TryClaim(this))
+        {
+            HasPossession = true;
+        }
     }
 
     private void UpdateFacing(float delta)
