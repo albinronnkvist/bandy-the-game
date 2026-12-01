@@ -51,6 +51,47 @@ public partial class BandyGoalie : CharacterBody3D
     public float SaveLift { get; set; } = 0.5f;
 
     /// <summary>
+    /// Ball speed at or below which an inward shot is caught instead of
+    /// reflected. Faster shots are saved with a rebound.
+    /// </summary>
+    [Export]
+    public float CatchSpeedThreshold { get; set; } = 12f;
+
+    /// <summary>
+    /// How long the goalie holds a caught ball before releasing it.
+    /// </summary>
+    [Export]
+    public double HoldSeconds { get; set; } = 1.0;
+
+    /// <summary>
+    /// Speed the ball is sent out at on release.
+    /// </summary>
+    [Export]
+    public float ReleaseSpeed { get; set; } = 18f;
+
+    /// <summary>
+    /// Distance from the goalie's chest to the held ball (forward offset).
+    /// </summary>
+    [Export]
+    public float HoldLead { get; set; } = 0.2f;
+
+    /// <summary>
+    /// Height above the body origin where a caught ball is pinned.
+    /// </summary>
+    [Export]
+    public float HoldHeight { get; set; } = 1.2f;
+
+    /// <summary>
+    /// Vertical component added to the ball on release.
+    /// </summary>
+    [Export]
+    public float ReleaseLift { get; set; } = 0.3f;
+
+    private double _holdRemaining;
+
+    private bool IsHolding => _holdRemaining > 0.0;
+
+    /// <summary>
     /// -1 for the west goal, +1 for the east goal.
     /// </summary>
     public int Side { get; set; }
@@ -78,6 +119,19 @@ public partial class BandyGoalie : CharacterBody3D
             return;
         }
 
+        if (IsHolding)
+        {
+            _holdRemaining -= delta;
+            PinHeldBall();
+
+            if (_holdRemaining <= 0.0)
+            {
+                ReleaseHeldBall();
+            }
+
+            return;
+        }
+
         var targetZ = Mathf.Clamp(Ball.GlobalPosition.Z, -LateralLimit, LateralLimit);
         var error = targetZ - GlobalPosition.Z;
         var desiredVz = Mathf.Clamp(error / (float)delta, -MaxLateralSpeed, MaxLateralSpeed);
@@ -85,15 +139,14 @@ public partial class BandyGoalie : CharacterBody3D
         Velocity = new Vector3(0f, 0f, desiredVz);
         MoveAndSlide();
 
-        TryMakeSave();
+        TryCatchOrSave();
     }
 
     /// <summary>
-    /// When the ball is in contact with the goalie and heading inward,
-    /// reflects its velocity across the contact normal, biases the rebound
-    /// away from the own goal line, and enforces a minimum save speed.
+    /// Decides between catching and saving when the ball is in contact and
+    /// heading inward: slow shots are caught, faster ones reflected.
     /// </summary>
-    private void TryMakeSave()
+    private void TryCatchOrSave()
     {
         if (Ball is null)
         {
@@ -122,6 +175,12 @@ public partial class BandyGoalie : CharacterBody3D
             return;
         }
 
+        if (velocity.Length() <= CatchSpeedThreshold)
+        {
+            BeginHold();
+            return;
+        }
+
         var reflected = velocity - 2f * velocity.Dot(normal) * normal;
         var outward = reflected.Length() > 0.1f ? reflected.Normalized() : normal;
 
@@ -135,6 +194,47 @@ public partial class BandyGoalie : CharacterBody3D
         var speed = Mathf.Max(velocity.Length() * SaveSpeedMultiplier, MinSaveSpeed);
 
         Ball.LinearVelocity = outward * speed + Vector3.Up * SaveLift;
+        Ball.AngularVelocity = Vector3.Zero;
+    }
+
+    private void BeginHold()
+    {
+        if (Ball is null)
+        {
+            return;
+        }
+
+        _holdRemaining = HoldSeconds;
+        Ball.IsLocked = true;
+        Ball.LinearVelocity = Vector3.Zero;
+        Ball.AngularVelocity = Vector3.Zero;
+    }
+
+    private void PinHeldBall()
+    {
+        if (Ball is null)
+        {
+            return;
+        }
+
+        var forward = -GlobalTransform.Basis.Z;
+        Ball.GlobalPosition = GlobalPosition + forward * HoldLead + Vector3.Up * HoldHeight;
+        Ball.LinearVelocity = Vector3.Zero;
+        Ball.AngularVelocity = Vector3.Zero;
+    }
+
+    private void ReleaseHeldBall()
+    {
+        if (Ball is null)
+        {
+            return;
+        }
+
+        _holdRemaining = 0.0;
+        Ball.IsLocked = false;
+
+        var forward = -GlobalTransform.Basis.Z;
+        Ball.LinearVelocity = forward * ReleaseSpeed + Vector3.Up * ReleaseLift;
         Ball.AngularVelocity = Vector3.Zero;
     }
 

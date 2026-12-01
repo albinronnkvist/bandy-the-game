@@ -212,6 +212,16 @@ public partial class BandyPlayer : CharacterBody3D
             return;
         }
 
+        if (Ball.IsLocked)
+        {
+            if (HasPossession)
+            {
+                DropPossession();
+            }
+
+            return;
+        }
+
         var forward = -GlobalTransform.Basis.Z;
 
         if (HasPossession)

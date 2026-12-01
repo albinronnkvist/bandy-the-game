@@ -44,6 +44,7 @@ public partial class MatchFlow : Node
 
         Player.DropPossession();
 
+        Ball.IsLocked = false;
         Ball.LinearVelocity = Vector3.Zero;
         Ball.AngularVelocity = Vector3.Zero;
         Ball.GlobalPosition = CentreSpot;

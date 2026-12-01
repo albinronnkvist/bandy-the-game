@@ -32,6 +32,12 @@ public partial class BandyBall : RigidBody3D
     /// </summary>
     private const float Bounce = 0.25f;
 
+    /// <summary>
+    /// True while another body owns the ball (e.g. the goalie is holding it).
+    /// Other actors should not attempt to pick it up while locked.
+    /// </summary>
+    public bool IsLocked { get; set; }
+
     /// <inheritdoc />
     public override void _Ready()
     {
