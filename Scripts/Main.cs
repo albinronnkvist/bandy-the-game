@@ -33,6 +33,15 @@ public partial class Main : Node3D
             }
         );
 
+        AddChild(
+            new BandyTeammate
+            {
+                Name = "Teammate",
+                Position = new Vector3(10f, 0f, -5f),
+                Ball = ball,
+            }
+        );
+
         const float creaseOffsetFromGoalLine = 0.5f;
         var goalieX = field.Length / 2f - creaseOffsetFromGoalLine;
 

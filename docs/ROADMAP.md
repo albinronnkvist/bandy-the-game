@@ -52,7 +52,7 @@ Make the skater feel alive before anything else moves.
 ## M6 — Opponent and teammate skeletons
 
 - [x] **6.1** One opponent skater that chases the ball carrier with a crude pursuit curve.
-- [ ] **6.2** One teammate that holds open space toward goal.
+- [x] **6.2** One teammate that holds open space toward goal.
 - [ ] **6.3** Possession change on physical contact + ball proximity.
 
 ## M7 — Match flow
