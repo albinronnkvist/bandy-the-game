@@ -9,6 +9,8 @@ public partial class Main : Node3D
         var hud = new MatchHud();
         AddChild(hud);
 
+        AddChild(new PauseMenu { Name = "PauseMenu" });
+
         var field = new BandyField();
         AddChild(field);
 
