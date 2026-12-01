@@ -17,6 +17,7 @@ public partial class MainMenu : Control
 
         GameSettings.Load();
         GameSettings.Apply();
+        KeyBindings.Load();
 
         BuildLayout();
     }

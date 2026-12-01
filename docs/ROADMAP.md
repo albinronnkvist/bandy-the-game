@@ -71,7 +71,7 @@ Make the skater feel alive before anything else moves.
 ## M9 — Polish
 
 - [x] **9.1** Main menu, pause menu, settings.
-- [ ] **9.2** Controller rebinding UI.
+- [x] **9.2** Controller rebinding UI. _(Keyboard rebinding only; gamepad buttons stay as declared in project.godot.)_
 - [ ] **9.3** Placeholder commentary / crowd SFX.
 - [ ] **9.4** First pass at skater and ice visual fidelity.
 

@@ -9,6 +9,7 @@ namespace AlbinRonnkvist.BandyTheGame.Scripts;
 public partial class SettingsMenu : Control
 {
     private const string MainMenuPath = "res://Scenes/MainMenu.tscn";
+    private const string KeyBindingsPath = "res://Scenes/KeyBindings.tscn";
 
     /// <inheritdoc />
     public override void _Ready()
@@ -61,9 +62,22 @@ public partial class SettingsMenu : Control
 
         box.AddChild(new Control { CustomMinimumSize = new Vector2(0f, 24f) });
 
+        var bindings = new Button
+        {
+            Text = "Key bindings",
+            CustomMinimumSize = new Vector2(240f, 40f),
+        };
+        bindings.Pressed += OnKeyBindings;
+        box.AddChild(bindings);
+
         var back = new Button { Text = "Back", CustomMinimumSize = new Vector2(240f, 40f) };
         back.Pressed += OnBack;
         box.AddChild(back);
+    }
+
+    private void OnKeyBindings()
+    {
+        GetTree().ChangeSceneToFile(KeyBindingsPath);
     }
 
     private void OnVolumeChanged(double value)
