@@ -25,6 +25,17 @@ public partial class BandyPlayer : CharacterBody3D
     [Export]
     public float Deceleration { get; set; } = 2f;
 
+    /// <summary>
+    /// Maximum turning rate in radians per second when facing the direction of travel.
+    /// </summary>
+    [Export]
+    public float TurnRate { get; set; } = Mathf.Pi * 2f;
+
+    /// <summary>
+    /// Horizontal speed below which the body keeps its current facing.
+    /// </summary>
+    private const float FacingSpeedThreshold = 0.1f;
+
     /// <inheritdoc />
     public override void _Ready()
     {
@@ -46,6 +57,30 @@ public partial class BandyPlayer : CharacterBody3D
         Velocity = Velocity.MoveToward(targetVelocity, rate * (float)delta);
 
         MoveAndSlide();
+
+        UpdateFacing((float)delta);
+    }
+
+    /// <summary>
+    /// Rotates the body around Y toward its current horizontal velocity direction,
+    /// limited by <see cref="TurnRate"/>. Preserves current facing when nearly stationary.
+    /// </summary>
+    private void UpdateFacing(float delta)
+    {
+        var horizontalSpeedSquared = Velocity.X * Velocity.X + Velocity.Z * Velocity.Z;
+        if (horizontalSpeedSquared < FacingSpeedThreshold * FacingSpeedThreshold)
+        {
+            return;
+        }
+
+        // Godot's default forward is -Z, so face the velocity by solving for yaw.
+        var targetYaw = Mathf.Atan2(-Velocity.X, -Velocity.Z);
+        var currentYaw = Rotation.Y;
+        var yawDelta = Mathf.AngleDifference(currentYaw, targetYaw);
+        var step = TurnRate * delta;
+        var appliedDelta = Mathf.Clamp(yawDelta, -step, step);
+
+        Rotation = new Vector3(0, currentYaw + appliedDelta, 0);
     }
 
     /// <summary>
