@@ -32,6 +32,12 @@ public partial class BandyPlayer : CharacterBody3D
     public float Deceleration { get; set; } = 2f;
 
     /// <summary>
+    /// Deceleration applied while the brake input is held.
+    /// </summary>
+    [Export]
+    public float BrakeDeceleration { get; set; } = 8f;
+
+    /// <summary>
     /// Maximum turning rate in radians per second when facing the direction of travel.
     /// </summary>
     [Export]
@@ -54,17 +60,24 @@ public partial class BandyPlayer : CharacterBody3D
     /// <inheritdoc />
     public override void _PhysicsProcess(double delta)
     {
-        var input = Input.GetVector("move_left", "move_right", "move_forward", "move_backward");
+        if (Input.IsActionPressed("move_brake"))
+        {
+            Velocity = Velocity.MoveToward(Vector3.Zero, BrakeDeceleration * (float)delta);
+        }
+        else
+        {
+            var input = Input.GetVector("move_left", "move_right", "move_forward", "move_backward");
 
-        var currentMaxSpeed = Input.IsActionPressed("move_sprint")
-            ? MaxSpeed * SprintMultiplier
-            : MaxSpeed;
+            var currentMaxSpeed = Input.IsActionPressed("move_sprint")
+                ? MaxSpeed * SprintMultiplier
+                : MaxSpeed;
 
-        var direction = new Vector3(input.X, 0, input.Y);
-        var targetVelocity = direction * currentMaxSpeed;
-        var rate = input.LengthSquared() > 0 ? Acceleration : Deceleration;
+            var direction = new Vector3(input.X, 0, input.Y);
+            var targetVelocity = direction * currentMaxSpeed;
+            var rate = input.LengthSquared() > 0 ? Acceleration : Deceleration;
 
-        Velocity = Velocity.MoveToward(targetVelocity, rate * (float)delta);
+            Velocity = Velocity.MoveToward(targetVelocity, rate * (float)delta);
+        }
 
         MoveAndSlide();
 
