@@ -1,0 +1,20 @@
+using Godot;
+
+namespace AlbinRonnkvist.BandyTheGame.Scripts;
+
+/// <summary>
+/// Anything that can hold and dribble the ball.
+/// </summary>
+public interface IBallCarrier
+{
+    /// <summary>
+    /// Global position of the carrier used by the ball for carry-point maths.
+    /// </summary>
+    Vector3 GlobalPosition { get; }
+
+    /// <summary>
+    /// Releases possession and resets internal possession state.
+    /// Called by <see cref="BandyBall.TryClaim"/> when another carrier takes over.
+    /// </summary>
+    void DropPossession();
+}

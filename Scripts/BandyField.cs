@@ -16,6 +16,13 @@ namespace AlbinRonnkvist.BandyTheGame.Scripts;
 /// </remarks>
 public partial class BandyField : Node3D
 {
+    /// <summary>
+    /// Emitted when the ball fully enters a goal.
+    /// <paramref name="side"/> is -1 for the west goal and +1 for the east goal.
+    /// </summary>
+    [Signal]
+    public delegate void GoalScoredEventHandler(int side);
+
     // Field dimensions
     private const float MinimumLength = 100f;
     private const float MaximumLength = 110f;
@@ -41,11 +48,15 @@ public partial class BandyField : Node3D
     private const float FreeStrokeCircleRadius = 5f;
 
     // Goal dimensions
-    private const float GoalWidth = 3.5f;
+    /// <summary>
+    /// Width of the goal mouth in metres (FIB regulation).
+    /// </summary>
+    public const float GoalWidth = 3.5f;
     private const float GoalHeight = 2.1f;
     private const float GoalUpperDepth = 1f;
     private const float GoalLowerDepth = 2f;
     private const float GoalPostThickness = 0.075f;
+    private const float GoalTriggerDepth = 0.9f;
 
     // Geometry quality
     private const int CircleSegments = 256;
@@ -331,11 +342,52 @@ public partial class BandyField : Node3D
     }
 
     /// <summary>
+    /// Creates an Area3D inside a net that emits <see cref="GoalScored"/>
+    /// when the ball crosses the goal line.
+    /// </summary>
+    /// <param name="side">-1 for the west goal, +1 for the east goal.</param>
+    private void CreateGoalTrigger(float side)
+    {
+        var scoringSide = (int)side;
+        var trigger = new Area3D
+        {
+            Name = $"GoalTrigger{(scoringSide < 0 ? "West" : "East")}",
+            Position = new Vector3(
+                side * (HalfLength + GoalTriggerDepth / 2f),
+                GoalHeight / 2f,
+                0f
+            ),
+        };
+
+        trigger.AddChild(
+            new CollisionShape3D
+            {
+                Shape = new BoxShape3D
+                {
+                    Size = new Vector3(GoalTriggerDepth, GoalHeight, GoalWidth),
+                },
+            }
+        );
+
+        trigger.BodyEntered += body =>
+        {
+            if (body is BandyBall)
+            {
+                EmitSignal(SignalName.GoalScored, scoringSide);
+            }
+        };
+
+        AddChild(trigger);
+    }
+
+    /// <summary>
     /// Creates a goal frame with regulation internal dimensions,
     /// upper supports and lower supports.
     /// </summary>
     private void CreateGoal(float side)
     {
+        CreateGoalTrigger(side);
+
         var x = side * (HalfLength - LineWidth / 2f + GoalPostThickness / 2f);
 
         var postOffset = (GoalWidth + GoalPostThickness) / 2f;

@@ -6,8 +6,87 @@ public partial class Main : Node3D
 {
     public override void _Ready()
     {
-        AddChild(new BandyField());
-        AddChild(new BandyPlayer { Name = "Player" });
+        var hud = new MatchHud();
+        AddChild(hud);
+
+        AddChild(new PauseMenu { Name = "PauseMenu" });
+
+        var field = new BandyField();
+        AddChild(field);
+
+        var ball = new BandyBall { Name = "Ball", Position = new Vector3(0f, 0.1f, 0f) };
+        AddChild(ball);
+
+        var player = new BandyPlayer
+        {
+            Name = "Player",
+            Position = new Vector3(-3f, 0f, 0f),
+            Ball = ball,
+        };
+
+        AddChild(player);
+
+        AddChild(
+            new BandyTeam
+            {
+                Name = "TeamWest",
+                Side = -1,
+                AttackGoalX = 55f,
+                Ball = ball,
+            }
+        );
+
+        AddChild(
+            new BandyTeam
+            {
+                Name = "TeamEast",
+                Side = +1,
+                AttackGoalX = -55f,
+                Ball = ball,
+            }
+        );
+
+        const float creaseOffsetFromGoalLine = 0.5f;
+        var goalieX = field.Length / 2f - creaseOffsetFromGoalLine;
+
+        AddChild(
+            new BandyGoalie
+            {
+                Name = "GoalieWest",
+                Side = -1,
+                Ball = ball,
+                Position = new Vector3(-goalieX, 0f, 0f),
+            }
+        );
+
+        AddChild(
+            new BandyGoalie
+            {
+                Name = "GoalieEast",
+                Side = +1,
+                Ball = ball,
+                Position = new Vector3(goalieX, 0f, 0f),
+            }
+        );
+
+        AddChild(
+            new MatchFlow
+            {
+                Field = field,
+                Ball = ball,
+                Player = player,
+                Hud = hud,
+            }
+        );
+
+        AddChild(
+            new MatchAudio
+            {
+                Name = "MatchAudio",
+                Field = field,
+                Ball = ball,
+            }
+        );
 
         var light = new DirectionalLight3D
         {
@@ -18,14 +97,13 @@ public partial class Main : Node3D
 
         AddChild(light);
 
-        var camera = new Camera3D
-        {
-            Position = new Vector3(0, 65, 65),
-            Fov = 75,
-            Current = true,
-        };
-
-        AddChild(camera);
-        camera.LookAt(Vector3.Zero);
+        AddChild(
+            new BroadcastCamera
+            {
+                Target = player,
+                Fov = 60f,
+                Current = true,
+            }
+        );
     }
 }
