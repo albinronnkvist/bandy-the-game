@@ -99,6 +99,25 @@ public partial class BandyPlayer : CharacterBody3D
     public float MaxPassChargeTime { get; set; } = 0.6f;
 
     /// <summary>
+    /// Minimum shot release speed in metres per second (tap shot).
+    /// </summary>
+    [Export]
+    public float MinShotSpeed { get; set; } = 15f;
+
+    /// <summary>
+    /// Maximum shot release speed in metres per second (fully charged).
+    /// Comparable to the upper end of real bandy shots.
+    /// </summary>
+    [Export]
+    public float MaxShotSpeed { get; set; } = 35f;
+
+    /// <summary>
+    /// Time in seconds required to reach <see cref="MaxShotSpeed"/>.
+    /// </summary>
+    [Export]
+    public float MaxShotChargeTime { get; set; } = 0.8f;
+
+    /// <summary>
     /// Time in seconds the ball is unpickable after release so the player
     /// can't instantly re-stick it.
     /// </summary>
@@ -165,6 +184,7 @@ public partial class BandyPlayer : CharacterBody3D
 
     private float _dribbleTime;
     private float _passChargeTime;
+    private float _shotChargeTime;
     private float _pickupCooldown;
 
     /// <summary>
@@ -190,9 +210,36 @@ public partial class BandyPlayer : CharacterBody3D
                 _passChargeTime += delta;
             }
 
+            if (Input.IsActionPressed("action_shoot"))
+            {
+                _shotChargeTime += delta;
+            }
+
             if (Input.IsActionJustReleased("action_pass"))
             {
-                ReleasePass(forward);
+                ReleaseBall(
+                    forward,
+                    MinPassSpeed,
+                    MaxPassSpeed,
+                    MaxPassChargeTime,
+                    _passChargeTime
+                );
+                _passChargeTime = 0f;
+                _shotChargeTime = 0f;
+                return;
+            }
+
+            if (Input.IsActionJustReleased("action_shoot"))
+            {
+                ReleaseBall(
+                    forward,
+                    MinShotSpeed,
+                    MaxShotSpeed,
+                    MaxShotChargeTime,
+                    _shotChargeTime
+                );
+                _passChargeTime = 0f;
+                _shotChargeTime = 0f;
                 return;
             }
 
@@ -243,24 +290,29 @@ public partial class BandyPlayer : CharacterBody3D
 
     /// <summary>
     /// Releases the carried ball along <paramref name="forward"/> at a speed
-    /// interpolated from <see cref="MinPassSpeed"/> to <see cref="MaxPassSpeed"/>
-    /// by how long the pass button was held.
+    /// interpolated from <paramref name="minSpeed"/> to <paramref name="maxSpeed"/>
+    /// by <paramref name="charge"/> relative to <paramref name="maxCharge"/>.
     /// </summary>
-    private void ReleasePass(Vector3 forward)
+    private void ReleaseBall(
+        Vector3 forward,
+        float minSpeed,
+        float maxSpeed,
+        float maxCharge,
+        float charge
+    )
     {
         if (Ball is null)
         {
             return;
         }
 
-        var fraction = Mathf.Clamp(_passChargeTime / MaxPassChargeTime, 0f, 1f);
-        var speed = Mathf.Lerp(MinPassSpeed, MaxPassSpeed, fraction);
+        var fraction = Mathf.Clamp(charge / maxCharge, 0f, 1f);
+        var speed = Mathf.Lerp(minSpeed, maxSpeed, fraction);
 
         Ball.LinearVelocity = forward * speed;
         Ball.AngularVelocity = Vector3.Zero;
 
         HasPossession = false;
-        _passChargeTime = 0f;
         _pickupCooldown = PickupCooldownSeconds;
     }
 

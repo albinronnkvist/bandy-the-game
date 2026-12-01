@@ -34,7 +34,7 @@ Make the skater feel alive before anything else moves.
 ## M3 — Actions
 
 - [x] **3.1** Pass (face button): release the ball with a speed derived from stick tilt or charge time; aim down current facing.
-- [ ] **3.2** Shot (other face button): higher impulse, flatter trajectory; charge meter.
+- [x] **3.2** Shot (other face button): higher impulse, flatter trajectory; charge meter.
 - [ ] **3.3** Aim assist / nudge toward intent (teammate direction, open net).
 
 ## M4 — Goals and score
