@@ -64,6 +64,7 @@ public partial class Team : Node
                 AttackGoalX = AttackGoalX,
                 Role = role,
                 HomePosition = position,
+                TeamSide = Side,
             };
 
             AddChild(skater);

@@ -44,6 +44,12 @@ public partial class Ball : RigidBody3D
     public IBallCarrier? Carrier { get; private set; }
 
     /// <summary>
+    /// Team side that most recently touched the ball: -1 west, +1 east, 0 untouched.
+    /// Used by out-of-bounds handling to award the restart to the opposing team.
+    /// </summary>
+    public int LastTouchedBy { get; set; }
+
+    /// <summary>
     /// Fires when a non-carrier contacts the carrier from behind (a foul).
     /// </summary>
     public event System.EventHandler? FoulCommitted;
@@ -63,6 +69,8 @@ public partial class Ball : RigidBody3D
     /// </summary>
     public bool TryClaim(IBallCarrier carrier)
     {
+        System.ArgumentNullException.ThrowIfNull(carrier);
+
         if (IsLocked)
         {
             return false;
@@ -75,6 +83,7 @@ public partial class Ball : RigidBody3D
 
         var previous = Carrier;
         Carrier = carrier;
+        LastTouchedBy = carrier.TeamSide;
         previous?.DropPossession();
 
         LinearVelocity = Vector3.Zero;

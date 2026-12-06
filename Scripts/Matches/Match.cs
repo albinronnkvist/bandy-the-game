@@ -26,6 +26,7 @@ public partial class Match : Node3D
             Name = "HumanPlayer",
             Position = new Vector3(-3f, 0f, 0f),
             Ball = ball,
+            TeamSide = -1,
         };
         AddChild(player);
 

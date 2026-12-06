@@ -52,6 +52,11 @@ public partial class Field : Node3D
     /// Width of the goal mouth in metres (FIB regulation).
     /// </summary>
     public const float GoalWidth = 3.5f;
+
+    // Side boards
+    private const float BoardHeight = 0.15f;
+    private const float BoardThickness = 0.1f;
+    private const float BoardBounce = 0.6f;
     private const float GoalHeight = 2.1f;
     private const float GoalUpperDepth = 1f;
     private const float GoalLowerDepth = 2f;
@@ -97,8 +102,33 @@ public partial class Field : Node3D
 
         CreateMaterials();
         CreateIceSurface();
+        CreateSideBoards();
         CreateFieldMarkings();
         CreateGoals();
+    }
+
+    /// <summary>
+    /// Creates a low board along each long side that the ball can bounce off.
+    /// Lifted shots can clear them and leave play.
+    /// </summary>
+    private void CreateSideBoards()
+    {
+        var boardSize = new Vector3(Length, BoardHeight, BoardThickness);
+        var y = BoardHeight / 2f;
+        var zOffset = HalfWidth + BoardThickness / 2f;
+
+        CreateSideBoard("SideBoardSouth", new Vector3(0f, y, -zOffset), boardSize);
+        CreateSideBoard("SideBoardNorth", new Vector3(0f, y, zOffset), boardSize);
+    }
+
+    private void CreateSideBoard(string name, Vector3 position, Vector3 size)
+    {
+        var body = CreateStaticBox(name, position, size, _goalMaterial);
+        body.PhysicsMaterialOverride = new PhysicsMaterial
+        {
+            Friction = 0.3f,
+            Bounce = BoardBounce,
+        };
     }
 
     /// <summary>

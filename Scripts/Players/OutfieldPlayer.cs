@@ -48,6 +48,10 @@ public abstract partial class OutfieldPlayer : Player, IBallCarrier
     [Export]
     public float FoulPenaltySeconds { get; set; } = 2f;
 
+    /// <summary>Which team this player belongs to: -1 west, +1 east.</summary>
+    [Export]
+    public int TeamSide { get; set; }
+
     /// <summary>True while this skater is carrying the ball.</summary>
     public bool HasPossession { get; protected set; }
 

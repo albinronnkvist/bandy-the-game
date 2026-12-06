@@ -141,6 +141,8 @@ public partial class Goalie : Player
             return;
         }
 
+        Ball.LastTouchedBy = Side;
+
         if (velocity.Length() <= CatchSpeedThreshold)
         {
             BeginHold();

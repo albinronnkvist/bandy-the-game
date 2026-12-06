@@ -13,6 +13,11 @@ public interface IBallCarrier
     Vector3 GlobalPosition { get; }
 
     /// <summary>
+    /// Which team the carrier belongs to: -1 west, +1 east.
+    /// </summary>
+    int TeamSide { get; }
+
+    /// <summary>
     /// Releases possession and resets internal possession state.
     /// Called by <see cref="Ball.TryClaim"/> when another carrier takes over.
     /// </summary>

@@ -153,7 +153,15 @@ public partial class MatchFlow : Node
             halfWidth - OutOfBoundsInset
         );
 
-        Hud.ShowBanner("Out of bounds", OutOfBoundsBannerSeconds);
+        var strokeInSide = -Ball.LastTouchedBy;
+        var banner = strokeInSide switch
+        {
+            -1 => "Stroke-in: West",
+            +1 => "Stroke-in: East",
+            _ => "Out of bounds",
+        };
+
+        Hud.ShowBanner(banner, OutOfBoundsBannerSeconds);
 
         Ball.Carrier?.DropPossession();
         HumanPlayer.DropPossession();
@@ -162,6 +170,7 @@ public partial class MatchFlow : Node
         Ball.LinearVelocity = Vector3.Zero;
         Ball.AngularVelocity = Vector3.Zero;
         Ball.GlobalPosition = new Vector3(insetX, 0.1f, insetZ);
+        Ball.LastTouchedBy = 0;
     }
 
     private void OnGoalScored(int side)
@@ -211,6 +220,7 @@ public partial class MatchFlow : Node
         Ball.LinearVelocity = Vector3.Zero;
         Ball.AngularVelocity = Vector3.Zero;
         Ball.GlobalPosition = CentreSpot;
+        Ball.LastTouchedBy = 0;
     }
 
     private void UpdateHudClock()
