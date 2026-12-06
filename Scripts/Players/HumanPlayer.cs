@@ -73,15 +73,20 @@ public partial class HumanPlayer : OutfieldPlayer
     /// <inheritdoc />
     protected override void UpdateVelocity(float delta)
     {
-        if (Input.IsActionPressed("move_brake"))
+        if (Input.IsActionPressed(InputActions.MoveBrake))
         {
             Velocity = Velocity.MoveToward(Vector3.Zero, BrakeDeceleration * delta);
             return;
         }
 
-        var input = Input.GetVector("move_left", "move_right", "move_forward", "move_backward");
+        var input = Input.GetVector(
+            InputActions.MoveLeft,
+            InputActions.MoveRight,
+            InputActions.MoveForward,
+            InputActions.MoveBackward
+        );
 
-        var currentMaxSpeed = Input.IsActionPressed("move_sprint")
+        var currentMaxSpeed = Input.IsActionPressed(InputActions.MoveSprint)
             ? MaxSpeed * SprintMultiplier
             : MaxSpeed;
 
@@ -95,23 +100,23 @@ public partial class HumanPlayer : OutfieldPlayer
     /// <inheritdoc />
     protected override bool TryReleaseAction(Vector3 forward, float delta)
     {
-        if (Input.IsActionPressed("action_pass"))
+        if (Input.IsActionPressed(InputActions.ActionPass))
         {
             _passChargeTime += delta;
         }
 
-        if (Input.IsActionPressed("action_shoot"))
+        if (Input.IsActionPressed(InputActions.ActionShoot))
         {
             _shotChargeTime += delta;
         }
 
-        if (Input.IsActionJustReleased("action_pass"))
+        if (Input.IsActionJustReleased(InputActions.ActionPass))
         {
             Release(forward, MinPassSpeed, MaxPassSpeed, MaxPassChargeTime, _passChargeTime);
             return true;
         }
 
-        if (Input.IsActionJustReleased("action_shoot"))
+        if (Input.IsActionJustReleased(InputActions.ActionShoot))
         {
             Release(forward, MinShotSpeed, MaxShotSpeed, MaxShotChargeTime, _shotChargeTime);
             return true;

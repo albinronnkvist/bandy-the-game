@@ -58,7 +58,7 @@ public partial class KeyBindingsMenu : Control
 
         box.AddChild(new Control { CustomMinimumSize = new Vector2(0f, 12f) });
 
-        foreach (var action in KeyBindings.Actions)
+        foreach (var action in InputActions.All)
         {
             var row = new HBoxContainer();
             row.AddChild(new Label { Text = action, CustomMinimumSize = new Vector2(180f, 0f) });

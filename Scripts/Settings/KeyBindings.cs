@@ -13,22 +13,6 @@ public static class KeyBindings
     private const string Section = "keyboard";
 
     /// <summary>
-    /// Actions exposed in the rebinding UI, in display order.
-    /// </summary>
-    public static readonly string[] Actions =
-    {
-        "move_forward",
-        "move_backward",
-        "move_left",
-        "move_right",
-        "move_sprint",
-        "move_brake",
-        "action_pass",
-        "action_shoot",
-        "action_pause",
-    };
-
-    /// <summary>
     /// Loads saved bindings from disk and applies them. Missing or unsaved
     /// actions keep their project.godot defaults.
     /// </summary>
@@ -40,7 +24,7 @@ public static class KeyBindings
             return;
         }
 
-        foreach (var action in Actions)
+        foreach (var action in InputActions.All)
         {
             var stored = cfg.GetValue(Section, action, -1L).AsInt64();
             if (stored < 0)
@@ -92,7 +76,7 @@ public static class KeyBindings
     private static void Save()
     {
         var cfg = new ConfigFile();
-        foreach (var action in Actions)
+        foreach (var action in InputActions.All)
         {
             var key = GetKey(action);
             if (key is not null)

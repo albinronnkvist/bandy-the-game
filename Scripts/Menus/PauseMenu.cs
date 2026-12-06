@@ -29,7 +29,7 @@ public partial class PauseMenu : CanvasLayer
             return;
         }
 
-        if (@event.IsActionPressed("action_pause"))
+        if (@event.IsActionPressed(InputActions.ActionPause))
         {
             Toggle();
             GetViewport().SetInputAsHandled();
