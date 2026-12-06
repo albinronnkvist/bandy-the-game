@@ -1,10 +1,10 @@
-namespace AlbinRonnkvist.BandyTheGame.Scripts.Skaters;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Players;
 
 /// <summary>
 /// Positional role on a team. Determines how strongly a skater is pulled
 /// from their home anchor toward the ball.
 /// </summary>
-public enum SkaterRole
+public enum PlayerRole
 {
     /// <summary>Defender who holds position near their own goal.</summary>
     Back,

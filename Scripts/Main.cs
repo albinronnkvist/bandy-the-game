@@ -17,9 +17,9 @@ public partial class Main : Node3D
         var ball = new Ball { Name = "Ball", Position = new Vector3(0f, 0.1f, 0f) };
         AddChild(ball);
 
-        var player = new Player
+        var player = new HumanPlayer
         {
-            Name = "Player",
+            Name = "HumanPlayer",
             Position = new Vector3(-3f, 0f, 0f),
             Ball = ball,
         };
@@ -74,7 +74,7 @@ public partial class Main : Node3D
             {
                 Field = field,
                 Ball = ball,
-                Player = player,
+                HumanPlayer = player,
                 Hud = hud,
             }
         );

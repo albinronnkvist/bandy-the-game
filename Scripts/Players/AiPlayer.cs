@@ -1,13 +1,13 @@
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts.Skaters;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Players;
 
 /// <summary>
 /// AI-controlled skater. Steers toward a role-weighted blend of its
 /// <see cref="HomePosition"/> and the ball, and drives toward <see cref="AttackGoalX"/>
 /// when carrying. Momentum-limited acceleration gives a crude pursuit arc.
 /// </summary>
-public partial class AiSkater : OutfieldSkater
+public partial class AiPlayer : OutfieldPlayer
 {
     /// <summary>Horizontal distance at which the AI coasts to a stop near the target.</summary>
     [Export]
@@ -19,7 +19,7 @@ public partial class AiSkater : OutfieldSkater
 
     /// <summary>Positional role used to weight home vs ball pursuit.</summary>
     [Export]
-    public SkaterRole Role { get; set; } = SkaterRole.Mid;
+    public PlayerRole Role { get; set; } = PlayerRole.Mid;
 
     /// <summary>
     /// Home anchor pulled back to when off-ball. Falls back to the current position when null.
@@ -27,7 +27,7 @@ public partial class AiSkater : OutfieldSkater
     public Vector3? HomePosition { get; set; }
 
     /// <summary>Initialises AI-specific defaults.</summary>
-    public AiSkater()
+    public AiPlayer()
     {
         MaxSpeed = 8f;
         Acceleration = 3f;
@@ -70,12 +70,12 @@ public partial class AiSkater : OutfieldSkater
         return home.Lerp(Ball.GlobalPosition, BallAttraction(Role));
     }
 
-    private static float BallAttraction(SkaterRole role) =>
+    private static float BallAttraction(PlayerRole role) =>
         role switch
         {
-            SkaterRole.Back => 0.2f,
-            SkaterRole.Mid => 0.6f,
-            SkaterRole.Forward => 0.4f,
+            PlayerRole.Back => 0.2f,
+            PlayerRole.Mid => 0.6f,
+            PlayerRole.Forward => 0.4f,
             _ => 0.5f,
         };
 }

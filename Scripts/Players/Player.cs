@@ -1,13 +1,13 @@
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts.Skaters;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Players;
 
 /// <summary>
 /// Minimal shared base for all skaters (outfielders and goalies). Owns the
 /// capsule mesh and collision, floating motion mode and the shared ball
 /// reference. Subclasses extend with role-specific behaviour.
 /// </summary>
-public abstract partial class Skater : CharacterBody3D
+public abstract partial class Player : CharacterBody3D
 {
     /// <summary>Capsule albedo colour.</summary>
     [Export]

@@ -1,7 +1,7 @@
 using Godot;
 using static AlbinRonnkvist.BandyTheGame.Scripts.Ball;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts.Skaters;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Players;
 
 /// <summary>
 /// Shared base for outfield skaters (non-goalie). Owns momentum movement,
@@ -10,7 +10,7 @@ namespace AlbinRonnkvist.BandyTheGame.Scripts.Skaters;
 /// and optionally override <see cref="ComputeCarryPoint"/> and
 /// <see cref="TryReleaseAction"/>.
 /// </summary>
-public abstract partial class OutfieldSkater : Skater, IBallCarrier
+public abstract partial class OutfieldPlayer : Player, IBallCarrier
 {
     /// <summary>Maximum skating speed in metres per second.</summary>
     [Export]

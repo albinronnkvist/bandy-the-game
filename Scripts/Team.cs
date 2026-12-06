@@ -23,7 +23,7 @@ public partial class Team : Node
     public float AttackGoalX { get; set; } = 55f;
 
     /// <summary>
-    /// Skaters per team (outfielders, excluding the goalie).
+    /// Outfield players per team (excluding the goalie).
     /// </summary>
     [Export]
     public int Size { get; set; } = 10;
@@ -45,7 +45,7 @@ public partial class Team : Node
     /// </summary>
     public Ball? Ball { get; set; }
 
-    private readonly List<(AiSkater Skater, Vector3 BaseHome)> _slots = new();
+    private readonly List<(AiPlayer Player, Vector3 BaseHome)> _slots = new();
 
     /// <inheritdoc />
     public override void _Ready()
@@ -56,7 +56,7 @@ public partial class Team : Node
         for (var i = 0; i < spawnCount; i++)
         {
             var (position, role) = formation[i];
-            var skater = new AiSkater
+            var skater = new AiPlayer
             {
                 Name = $"{role}{i}",
                 Position = position,
@@ -92,25 +92,25 @@ public partial class Team : Node
         }
     }
 
-    private (Vector3 Position, SkaterRole Role)[] BuildFormation()
+    private (Vector3 Position, PlayerRole Role)[] BuildFormation()
     {
         var s = Side;
 
-        return new (Vector3, SkaterRole)[]
+        return new (Vector3, PlayerRole)[]
         {
             // Defenders near own goal line
-            (new Vector3(s * 35f, 0f, -15f), SkaterRole.Back),
-            (new Vector3(s * 35f, 0f, -5f), SkaterRole.Back),
-            (new Vector3(s * 35f, 0f, 5f), SkaterRole.Back),
-            (new Vector3(s * 35f, 0f, 15f), SkaterRole.Back),
+            (new Vector3(s * 35f, 0f, -15f), PlayerRole.Back),
+            (new Vector3(s * 35f, 0f, -5f), PlayerRole.Back),
+            (new Vector3(s * 35f, 0f, 5f), PlayerRole.Back),
+            (new Vector3(s * 35f, 0f, 15f), PlayerRole.Back),
             // Midfielders
-            (new Vector3(s * 20f, 0f, -12f), SkaterRole.Mid),
-            (new Vector3(s * 20f, 0f, 0f), SkaterRole.Mid),
-            (new Vector3(s * 20f, 0f, 12f), SkaterRole.Mid),
+            (new Vector3(s * 20f, 0f, -12f), PlayerRole.Mid),
+            (new Vector3(s * 20f, 0f, 0f), PlayerRole.Mid),
+            (new Vector3(s * 20f, 0f, 12f), PlayerRole.Mid),
             // Forwards
-            (new Vector3(s * 7f, 0f, -10f), SkaterRole.Forward),
-            (new Vector3(s * 7f, 0f, 0f), SkaterRole.Forward),
-            (new Vector3(s * 7f, 0f, 10f), SkaterRole.Forward),
+            (new Vector3(s * 7f, 0f, -10f), PlayerRole.Forward),
+            (new Vector3(s * 7f, 0f, 0f), PlayerRole.Forward),
+            (new Vector3(s * 7f, 0f, 10f), PlayerRole.Forward),
         };
     }
 }

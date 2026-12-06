@@ -1,14 +1,14 @@
 using Godot;
 using static AlbinRonnkvist.BandyTheGame.Scripts.Ball;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts.Skaters;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Players;
 
 /// <summary>
 /// Goalkeeper. Slides laterally inside the crease to track the ball's Z
 /// position, reflects fast inward shots as saves, and pins slow ones in
 /// a brief hold before releasing them downfield.
 /// </summary>
-public partial class Goalie : Skater
+public partial class Goalie : Player
 {
     /// <summary>Goalie body radius in metres (slightly wider than an outfielder).</summary>
     protected override float BodyRadius => 0.35f;

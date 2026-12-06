@@ -1,15 +1,15 @@
 using Godot;
 using static AlbinRonnkvist.BandyTheGame.Scripts.Ball;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts.Skaters;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Players;
 
 /// <summary>
 /// Human-controlled skater. Reads move/brake/sprint/pass/shoot input and
 /// dribbles with a speed-scaled lead and a small lateral jitter.
 /// </summary>
-public partial class Player : OutfieldSkater
+public partial class HumanPlayer : OutfieldPlayer
 {
-    /// <summary>Multiplier applied to <see cref="Skater.MaxSpeed"/> while sprint is held.</summary>
+    /// <summary>Multiplier applied to <see cref="Player.MaxSpeed"/> while sprint is held.</summary>
     [Export]
     public float SprintMultiplier { get; set; } = 1.5f;
 
@@ -17,7 +17,7 @@ public partial class Player : OutfieldSkater
     [Export]
     public float BrakeDeceleration { get; set; } = 8f;
 
-    /// <summary>Extra lead distance applied at full speed, on top of <see cref="Skater.CarryLead"/>.</summary>
+    /// <summary>Extra lead distance applied at full speed, on top of <see cref="Player.CarryLead"/>.</summary>
     [Export]
     public float DribbleExtraLead { get; set; } = 0.4f;
 
@@ -56,8 +56,8 @@ public partial class Player : OutfieldSkater
     private float _passChargeTime;
     private float _shotChargeTime;
 
-    /// <summary>Initialises Player-specific defaults.</summary>
-    public Player()
+    /// <summary>Initialises HumanPlayer-specific defaults.</summary>
+    public HumanPlayer()
     {
         TeamColor = Colors.Blue;
     }

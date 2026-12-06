@@ -56,8 +56,8 @@ public partial class MatchFlow : Node
     /// <summary>Ball that gets reset to the centre spot on a goal or half transition.</summary>
     public Ball Ball { get; set; } = null!;
 
-    /// <summary>Player whose possession is dropped on a goal or half transition.</summary>
-    public Player Player { get; set; } = null!;
+    /// <summary>HumanPlayer whose possession is dropped on a goal or half transition.</summary>
+    public HumanPlayer HumanPlayer { get; set; } = null!;
 
     /// <summary>HUD that reflects the score, clock and face-off banner.</summary>
     public MatchHud Hud { get; set; } = null!;
@@ -156,7 +156,7 @@ public partial class MatchFlow : Node
         Hud.ShowBanner("Out of bounds", OutOfBoundsBannerSeconds);
 
         Ball.Carrier?.DropPossession();
-        Player.DropPossession();
+        HumanPlayer.DropPossession();
 
         Ball.IsLocked = false;
         Ball.LinearVelocity = Vector3.Zero;
@@ -205,7 +205,7 @@ public partial class MatchFlow : Node
     private void ResetBallToCentre()
     {
         Ball.Carrier?.DropPossession();
-        Player.DropPossession();
+        HumanPlayer.DropPossession();
 
         Ball.IsLocked = false;
         Ball.LinearVelocity = Vector3.Zero;
