@@ -1,6 +1,6 @@
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.UI;
 
 /// <summary>
 /// In-game pause menu overlay. Toggled by <c>action_pause</c> (Esc / Start).

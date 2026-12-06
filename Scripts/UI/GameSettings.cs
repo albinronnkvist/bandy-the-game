@@ -1,6 +1,6 @@
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.UI;
 
 /// <summary>
 /// Simple persisted game settings: master volume and fullscreen mode.

@@ -9,7 +9,7 @@ namespace AlbinRonnkvist.BandyTheGame.Scripts;
 /// FIB Bandy Playing Rules, section 1.5: circumference 196–205 mm,
 /// mass 55–65 g, cerise colour. Using midrange values.
 /// </remarks>
-public partial class BandyBall : RigidBody3D
+public partial class Ball : RigidBody3D
 {
     /// <summary>
     /// Ball radius in metres.

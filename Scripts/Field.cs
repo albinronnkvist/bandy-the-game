@@ -14,7 +14,7 @@ namespace AlbinRonnkvist.BandyTheGame.Scripts;
 /// X represents length, Y represents height and Z represents width.
 /// The field is centred around the world origin.
 /// </remarks>
-public partial class BandyField : Node3D
+public partial class Field : Node3D
 {
     /// <summary>
     /// Emitted when the ball fully enters a goal.
@@ -371,7 +371,7 @@ public partial class BandyField : Node3D
 
         trigger.BodyEntered += body =>
         {
-            if (body is BandyBall)
+            if (body is Ball)
             {
                 EmitSignal(SignalName.GoalScored, scoringSide);
             }

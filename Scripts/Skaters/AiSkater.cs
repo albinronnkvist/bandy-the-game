@@ -1,13 +1,13 @@
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Skaters;
 
 /// <summary>
 /// A simple AI skater that chases the ball. Momentum-limited acceleration
 /// means it curves toward the target rather than snapping to a straight line,
 /// giving a crude pursuit arc.
 /// </summary>
-public partial class BandyOpponent : CharacterBody3D, IBallCarrier
+public partial class AiSkater : CharacterBody3D, IBallCarrier
 {
     /// <summary>
     /// Maximum skating speed in metres per second.
@@ -71,7 +71,7 @@ public partial class BandyOpponent : CharacterBody3D, IBallCarrier
 
     /// <summary>
     /// Home anchor the skater is pulled back to when not chasing the ball.
-    /// Set externally (typically by <see cref="BandyTeam"/>); falls back to
+    /// Set externally (typically by <see cref="Team"/>); falls back to
     /// the current position when null.
     /// </summary>
     public Vector3? HomePosition { get; set; }
@@ -92,7 +92,7 @@ public partial class BandyOpponent : CharacterBody3D, IBallCarrier
     /// <summary>
     /// The ball being pursued.
     /// </summary>
-    public BandyBall? Ball { get; set; }
+    public Ball? Ball { get; set; }
 
     /// <summary>
     /// True while the opponent is carrying the ball.
@@ -251,8 +251,7 @@ public partial class BandyOpponent : CharacterBody3D, IBallCarrier
 
         if (HasPossession)
         {
-            var carryPoint =
-                GlobalPosition + forward * CarryLead + Vector3.Up * BandyBall.BallRadius;
+            var carryPoint = GlobalPosition + forward * CarryLead + Vector3.Up * Ball.BallRadius;
             Ball.DribbleTo(carryPoint, Velocity, DribbleSpringStrength);
             return;
         }

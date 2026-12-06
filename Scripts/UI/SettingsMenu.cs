@@ -1,6 +1,6 @@
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.UI;
 
 /// <summary>
 /// Settings screen: master volume slider and fullscreen toggle.

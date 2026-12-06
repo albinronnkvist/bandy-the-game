@@ -1,6 +1,6 @@
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.UI;
 
 /// <summary>
 /// Persists keyboard key bindings for the game's input actions and applies

@@ -14,7 +14,7 @@ public interface IBallCarrier
 
     /// <summary>
     /// Releases possession and resets internal possession state.
-    /// Called by <see cref="BandyBall.TryClaim"/> when another carrier takes over.
+    /// Called by <see cref="Ball.TryClaim"/> when another carrier takes over.
     /// </summary>
     void DropPossession();
 }

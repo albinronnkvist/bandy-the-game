@@ -7,7 +7,7 @@ namespace AlbinRonnkvist.BandyTheGame.Scripts;
 /// ball's Z position. Lateral motion is capped at <see cref="MaxLateralSpeed"/>
 /// and clamped to stay between the goal posts.
 /// </summary>
-public partial class BandyGoalie : CharacterBody3D
+public partial class Goalie : CharacterBody3D
 {
     /// <summary>
     /// Goalie body radius in metres (slightly wider than an outfield skater).
@@ -99,7 +99,7 @@ public partial class BandyGoalie : CharacterBody3D
     /// <summary>
     /// The ball the goalie tracks.
     /// </summary>
-    public BandyBall? Ball { get; set; }
+    public Ball? Ball { get; set; }
 
     /// <inheritdoc />
     public override void _Ready()
@@ -155,7 +155,7 @@ public partial class BandyGoalie : CharacterBody3D
 
         var toBall = Ball.GlobalPosition - GlobalPosition;
         var horizontal = new Vector3(toBall.X, 0f, toBall.Z);
-        var contactDistance = BodyRadius + BandyBall.BallRadius + 0.05f;
+        var contactDistance = BodyRadius + Ball.BallRadius + 0.05f;
 
         if (horizontal.LengthSquared() > contactDistance * contactDistance)
         {

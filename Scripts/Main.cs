@@ -11,13 +11,13 @@ public partial class Main : Node3D
 
         AddChild(new PauseMenu { Name = "PauseMenu" });
 
-        var field = new BandyField();
+        var field = new Field();
         AddChild(field);
 
-        var ball = new BandyBall { Name = "Ball", Position = new Vector3(0f, 0.1f, 0f) };
+        var ball = new Ball { Name = "Ball", Position = new Vector3(0f, 0.1f, 0f) };
         AddChild(ball);
 
-        var player = new BandyPlayer
+        var player = new Player
         {
             Name = "Player",
             Position = new Vector3(-3f, 0f, 0f),
@@ -27,7 +27,7 @@ public partial class Main : Node3D
         AddChild(player);
 
         AddChild(
-            new BandyTeam
+            new Team
             {
                 Name = "TeamWest",
                 Side = -1,
@@ -37,7 +37,7 @@ public partial class Main : Node3D
         );
 
         AddChild(
-            new BandyTeam
+            new Team
             {
                 Name = "TeamEast",
                 Side = +1,
@@ -50,7 +50,7 @@ public partial class Main : Node3D
         var goalieX = field.Length / 2f - creaseOffsetFromGoalLine;
 
         AddChild(
-            new BandyGoalie
+            new Goalie
             {
                 Name = "GoalieWest",
                 Side = -1,
@@ -60,7 +60,7 @@ public partial class Main : Node3D
         );
 
         AddChild(
-            new BandyGoalie
+            new Goalie
             {
                 Name = "GoalieEast",
                 Side = +1,

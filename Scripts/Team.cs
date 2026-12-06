@@ -8,7 +8,7 @@ namespace AlbinRonnkvist.BandyTheGame.Scripts;
 /// own half of the field. Starting positions and attack goal are configured
 /// by <see cref="Side"/> and <see cref="AttackGoalX"/>.
 /// </summary>
-public partial class BandyTeam : Node
+public partial class Team : Node
 {
     /// <summary>
     /// Home side of the field: -1 for west, +1 for east.
@@ -43,9 +43,9 @@ public partial class BandyTeam : Node
     /// <summary>
     /// Ball reference forwarded to every spawned skater.
     /// </summary>
-    public BandyBall? Ball { get; set; }
+    public Ball? Ball { get; set; }
 
-    private readonly List<(BandyOpponent Skater, Vector3 BaseHome)> _slots = new();
+    private readonly List<(AiSkater Skater, Vector3 BaseHome)> _slots = new();
 
     /// <inheritdoc />
     public override void _Ready()
@@ -56,7 +56,7 @@ public partial class BandyTeam : Node
         for (var i = 0; i < spawnCount; i++)
         {
             var (position, role) = formation[i];
-            var skater = new BandyOpponent
+            var skater = new AiSkater
             {
                 Name = $"{role}{i}",
                 Position = position,

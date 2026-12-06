@@ -1,4 +1,4 @@
-namespace AlbinRonnkvist.BandyTheGame.Scripts;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Skaters;
 
 /// <summary>
 /// Positional role on a team. Determines how strongly a skater is pulled

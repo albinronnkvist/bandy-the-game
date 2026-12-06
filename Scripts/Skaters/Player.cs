@@ -1,11 +1,11 @@
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Skaters;
 
 /// <summary>
 /// Represents a controllable bandy player with momentum-based skating.
 /// </summary>
-public partial class BandyPlayer : CharacterBody3D, IBallCarrier
+public partial class Player : CharacterBody3D, IBallCarrier
 {
     /// <summary>
     /// Maximum skating speed in metres per second.
@@ -134,7 +134,7 @@ public partial class BandyPlayer : CharacterBody3D, IBallCarrier
     /// <summary>
     /// Ball the player can pick up and carry. Set by the scene before use.
     /// </summary>
-    public BandyBall? Ball { get; set; }
+    public Ball? Ball { get; set; }
 
     /// <summary>
     /// True while the player is carrying the ball.
@@ -342,7 +342,7 @@ public partial class BandyPlayer : CharacterBody3D, IBallCarrier
                 GlobalPosition
                 + forward * lead
                 + right * lateralNoise
-                + Vector3.Up * BandyBall.BallRadius;
+                + Vector3.Up * Ball.BallRadius;
 
             Ball.DribbleTo(carryPoint, Velocity, DribbleSpringStrength);
             return;
