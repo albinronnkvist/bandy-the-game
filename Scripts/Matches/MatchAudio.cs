@@ -1,6 +1,6 @@
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Matches;
 
 /// <summary>
 /// Placeholder match audio. Wires AudioStreamPlayers to game events so the

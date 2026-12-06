@@ -1,6 +1,6 @@
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Matches;
 
 /// <summary>
 /// Owns the running match scene: field, ball, players, teams, goalies,
