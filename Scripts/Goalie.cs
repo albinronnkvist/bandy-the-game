@@ -1,4 +1,5 @@
 using Godot;
+using static AlbinRonnkvist.BandyTheGame.Scripts.Ball;
 
 namespace AlbinRonnkvist.BandyTheGame.Scripts;
 
@@ -155,7 +156,7 @@ public partial class Goalie : CharacterBody3D
 
         var toBall = Ball.GlobalPosition - GlobalPosition;
         var horizontal = new Vector3(toBall.X, 0f, toBall.Z);
-        var contactDistance = BodyRadius + Ball.BallRadius + 0.05f;
+        var contactDistance = BodyRadius + BallRadius + 0.05f;
 
         if (horizontal.LengthSquared() > contactDistance * contactDistance)
         {
