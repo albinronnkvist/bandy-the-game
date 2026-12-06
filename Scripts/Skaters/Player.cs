@@ -7,7 +7,7 @@ namespace AlbinRonnkvist.BandyTheGame.Scripts.Skaters;
 /// Human-controlled skater. Reads move/brake/sprint/pass/shoot input and
 /// dribbles with a speed-scaled lead and a small lateral jitter.
 /// </summary>
-public partial class Player : Skater
+public partial class Player : OutfieldSkater
 {
     /// <summary>Multiplier applied to <see cref="Skater.MaxSpeed"/> while sprint is held.</summary>
     [Export]

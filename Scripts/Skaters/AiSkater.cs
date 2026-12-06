@@ -7,7 +7,7 @@ namespace AlbinRonnkvist.BandyTheGame.Scripts.Skaters;
 /// <see cref="HomePosition"/> and the ball, and drives toward <see cref="AttackGoalX"/>
 /// when carrying. Momentum-limited acceleration gives a crude pursuit arc.
 /// </summary>
-public partial class AiSkater : Skater
+public partial class AiSkater : OutfieldSkater
 {
     /// <summary>Horizontal distance at which the AI coasts to a stop near the target.</summary>
     [Export]
