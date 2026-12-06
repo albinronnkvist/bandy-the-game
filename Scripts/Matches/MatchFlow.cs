@@ -1,6 +1,6 @@
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Matches;
 
 /// <summary>
 /// Owns match-wide game flow: runs the clock across two halves, resets the
@@ -51,13 +51,13 @@ public partial class MatchFlow : Node
     public double OutOfBoundsBannerSeconds { get; set; } = 1.5;
 
     /// <summary>Field whose goal signal drives the flow.</summary>
-    public BandyField Field { get; set; } = null!;
+    public Field Field { get; set; } = null!;
 
     /// <summary>Ball that gets reset to the centre spot on a goal or half transition.</summary>
-    public BandyBall Ball { get; set; } = null!;
+    public Ball Ball { get; set; } = null!;
 
-    /// <summary>Player whose possession is dropped on a goal or half transition.</summary>
-    public BandyPlayer Player { get; set; } = null!;
+    /// <summary>HumanPlayer whose possession is dropped on a goal or half transition.</summary>
+    public HumanPlayer HumanPlayer { get; set; } = null!;
 
     /// <summary>HUD that reflects the score, clock and face-off banner.</summary>
     public MatchHud Hud { get; set; } = null!;
@@ -126,7 +126,7 @@ public partial class MatchFlow : Node
         var pos = Ball.GlobalPosition;
         var halfLength = Field.Length / 2f;
         var halfWidth = Field.Width / 2f;
-        var goalMouthHalf = BandyField.GoalWidth / 2f;
+        var goalMouthHalf = Field.GoalWidth / 2f;
 
         var outX = Mathf.Abs(pos.X) > halfLength + OutOfBoundsTolerance;
         var outZ = Mathf.Abs(pos.Z) > halfWidth + OutOfBoundsTolerance;
@@ -153,15 +153,24 @@ public partial class MatchFlow : Node
             halfWidth - OutOfBoundsInset
         );
 
-        Hud.ShowBanner("Out of bounds", OutOfBoundsBannerSeconds);
+        var strokeInSide = -Ball.LastTouchedBy;
+        var banner = strokeInSide switch
+        {
+            -1 => "Stroke-in: West",
+            +1 => "Stroke-in: East",
+            _ => "Out of bounds",
+        };
+
+        Hud.ShowBanner(banner, OutOfBoundsBannerSeconds);
 
         Ball.Carrier?.DropPossession();
-        Player.DropPossession();
+        HumanPlayer.DropPossession();
 
         Ball.IsLocked = false;
         Ball.LinearVelocity = Vector3.Zero;
         Ball.AngularVelocity = Vector3.Zero;
         Ball.GlobalPosition = new Vector3(insetX, 0.1f, insetZ);
+        Ball.LastTouchedBy = 0;
     }
 
     private void OnGoalScored(int side)
@@ -205,12 +214,13 @@ public partial class MatchFlow : Node
     private void ResetBallToCentre()
     {
         Ball.Carrier?.DropPossession();
-        Player.DropPossession();
+        HumanPlayer.DropPossession();
 
         Ball.IsLocked = false;
         Ball.LinearVelocity = Vector3.Zero;
         Ball.AngularVelocity = Vector3.Zero;
         Ball.GlobalPosition = CentreSpot;
+        Ball.LastTouchedBy = 0;
     }
 
     private void UpdateHudClock()

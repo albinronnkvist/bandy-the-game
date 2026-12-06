@@ -1,6 +1,6 @@
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Matches;
 
 /// <summary>
 /// Minimal in-game HUD: running match clock and West/East scores in a top banner.
@@ -37,7 +37,7 @@ public partial class MatchHud : CanvasLayer
         bar.AddChild(row);
 
         _label = new Label { Text = BuildText() };
-        _label.AddThemeFontSizeOverride("font_size", 28);
+        _label.AddThemeFontSizeOverride(ThemeProperties.FontSize, 28);
         row.AddChild(_label);
 
         _banner = new Label
@@ -49,7 +49,7 @@ public partial class MatchHud : CanvasLayer
         _banner.AnchorRight = 1f;
         _banner.AnchorTop = 0.35f;
         _banner.AnchorBottom = 0.45f;
-        _banner.AddThemeFontSizeOverride("font_size", 72);
+        _banner.AddThemeFontSizeOverride(ThemeProperties.FontSize, 72);
         AddChild(_banner);
     }
 

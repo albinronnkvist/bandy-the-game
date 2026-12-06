@@ -1,6 +1,6 @@
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Menus;
 
 /// <summary>
 /// In-game pause menu overlay. Toggled by <c>action_pause</c> (Esc / Start).
@@ -29,7 +29,7 @@ public partial class PauseMenu : CanvasLayer
             return;
         }
 
-        if (@event.IsActionPressed("action_pause"))
+        if (@event.IsActionPressed(InputActions.ActionPause))
         {
             Toggle();
             GetViewport().SetInputAsHandled();
@@ -92,7 +92,7 @@ public partial class PauseMenu : CanvasLayer
         panel.AddChild(box);
 
         var title = new Label { Text = "Paused", HorizontalAlignment = HorizontalAlignment.Center };
-        title.AddThemeFontSizeOverride("font_size", 36);
+        title.AddThemeFontSizeOverride(ThemeProperties.FontSize, 36);
         box.AddChild(title);
 
         var resume = new Button { Text = "Resume" };

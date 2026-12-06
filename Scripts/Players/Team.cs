@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Players;
 
 /// <summary>
 /// Spawns a team of outfield skaters at a 4-3-3 formation on the team's
 /// own half of the field. Starting positions and attack goal are configured
 /// by <see cref="Side"/> and <see cref="AttackGoalX"/>.
 /// </summary>
-public partial class BandyTeam : Node
+public partial class Team : Node
 {
     /// <summary>
     /// Home side of the field: -1 for west, +1 for east.
@@ -23,7 +23,7 @@ public partial class BandyTeam : Node
     public float AttackGoalX { get; set; } = 55f;
 
     /// <summary>
-    /// Skaters per team (outfielders, excluding the goalie).
+    /// Outfield players per team (excluding the goalie).
     /// </summary>
     [Export]
     public int Size { get; set; } = 10;
@@ -43,9 +43,9 @@ public partial class BandyTeam : Node
     /// <summary>
     /// Ball reference forwarded to every spawned skater.
     /// </summary>
-    public BandyBall? Ball { get; set; }
+    public Ball? Ball { get; set; }
 
-    private readonly List<(BandyOpponent Skater, Vector3 BaseHome)> _slots = new();
+    private readonly List<(AiPlayer Player, Vector3 BaseHome)> _slots = new();
 
     /// <inheritdoc />
     public override void _Ready()
@@ -56,7 +56,7 @@ public partial class BandyTeam : Node
         for (var i = 0; i < spawnCount; i++)
         {
             var (position, role) = formation[i];
-            var skater = new BandyOpponent
+            var skater = new AiPlayer
             {
                 Name = $"{role}{i}",
                 Position = position,
@@ -64,6 +64,7 @@ public partial class BandyTeam : Node
                 AttackGoalX = AttackGoalX,
                 Role = role,
                 HomePosition = position,
+                TeamSide = Side,
             };
 
             AddChild(skater);
@@ -92,25 +93,25 @@ public partial class BandyTeam : Node
         }
     }
 
-    private (Vector3 Position, SkaterRole Role)[] BuildFormation()
+    private (Vector3 Position, PlayerRole Role)[] BuildFormation()
     {
         var s = Side;
 
-        return new (Vector3, SkaterRole)[]
+        return new (Vector3, PlayerRole)[]
         {
             // Defenders near own goal line
-            (new Vector3(s * 35f, 0f, -15f), SkaterRole.Back),
-            (new Vector3(s * 35f, 0f, -5f), SkaterRole.Back),
-            (new Vector3(s * 35f, 0f, 5f), SkaterRole.Back),
-            (new Vector3(s * 35f, 0f, 15f), SkaterRole.Back),
+            (new Vector3(s * 35f, 0f, -15f), PlayerRole.Back),
+            (new Vector3(s * 35f, 0f, -5f), PlayerRole.Back),
+            (new Vector3(s * 35f, 0f, 5f), PlayerRole.Back),
+            (new Vector3(s * 35f, 0f, 15f), PlayerRole.Back),
             // Midfielders
-            (new Vector3(s * 20f, 0f, -12f), SkaterRole.Mid),
-            (new Vector3(s * 20f, 0f, 0f), SkaterRole.Mid),
-            (new Vector3(s * 20f, 0f, 12f), SkaterRole.Mid),
+            (new Vector3(s * 20f, 0f, -12f), PlayerRole.Mid),
+            (new Vector3(s * 20f, 0f, 0f), PlayerRole.Mid),
+            (new Vector3(s * 20f, 0f, 12f), PlayerRole.Mid),
             // Forwards
-            (new Vector3(s * 7f, 0f, -10f), SkaterRole.Forward),
-            (new Vector3(s * 7f, 0f, 0f), SkaterRole.Forward),
-            (new Vector3(s * 7f, 0f, 10f), SkaterRole.Forward),
+            (new Vector3(s * 7f, 0f, -10f), PlayerRole.Forward),
+            (new Vector3(s * 7f, 0f, 0f), PlayerRole.Forward),
+            (new Vector3(s * 7f, 0f, 10f), PlayerRole.Forward),
         };
     }
 }

@@ -1,6 +1,6 @@
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Arena;
 
 /// <summary>
 /// Broadcast-style follow camera. Keeps a fixed world-space offset behind and

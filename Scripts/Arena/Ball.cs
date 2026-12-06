@@ -1,6 +1,6 @@
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Arena;
 
 /// <summary>
 /// Physics ball modelled roughly on FIB specifications.
@@ -9,7 +9,7 @@ namespace AlbinRonnkvist.BandyTheGame.Scripts;
 /// FIB Bandy Playing Rules, section 1.5: circumference 196–205 mm,
 /// mass 55–65 g, cerise colour. Using midrange values.
 /// </remarks>
-public partial class BandyBall : RigidBody3D
+public partial class Ball : RigidBody3D
 {
     /// <summary>
     /// Ball radius in metres.
@@ -44,6 +44,12 @@ public partial class BandyBall : RigidBody3D
     public IBallCarrier? Carrier { get; private set; }
 
     /// <summary>
+    /// Team side that most recently touched the ball: -1 west, +1 east, 0 untouched.
+    /// Used by out-of-bounds handling to award the restart to the opposing team.
+    /// </summary>
+    public int LastTouchedBy { get; set; }
+
+    /// <summary>
     /// Fires when a non-carrier contacts the carrier from behind (a foul).
     /// </summary>
     public event System.EventHandler? FoulCommitted;
@@ -63,6 +69,8 @@ public partial class BandyBall : RigidBody3D
     /// </summary>
     public bool TryClaim(IBallCarrier carrier)
     {
+        System.ArgumentNullException.ThrowIfNull(carrier);
+
         if (IsLocked)
         {
             return false;
@@ -75,6 +83,7 @@ public partial class BandyBall : RigidBody3D
 
         var previous = Carrier;
         Carrier = carrier;
+        LastTouchedBy = carrier.TeamSide;
         previous?.DropPossession();
 
         LinearVelocity = Vector3.Zero;

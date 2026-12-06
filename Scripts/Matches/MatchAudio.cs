@@ -1,6 +1,6 @@
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Matches;
 
 /// <summary>
 /// Placeholder match audio. Wires AudioStreamPlayers to game events so the
@@ -10,10 +10,10 @@ namespace AlbinRonnkvist.BandyTheGame.Scripts;
 public partial class MatchAudio : Node
 {
     /// <summary>Field whose goal signal drives the goal horn.</summary>
-    public BandyField Field { get; set; } = null!;
+    public Field Field { get; set; } = null!;
 
     /// <summary>Ball whose foul event drives the whistle.</summary>
-    public BandyBall Ball { get; set; } = null!;
+    public Ball Ball { get; set; } = null!;
 
     private AudioStreamPlayer _crowd = null!;
     private AudioStreamPlayer _goalHorn = null!;

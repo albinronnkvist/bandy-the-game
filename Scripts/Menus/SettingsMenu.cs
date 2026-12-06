@@ -1,6 +1,6 @@
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Menus;
 
 /// <summary>
 /// Settings screen: master volume slider and fullscreen toggle.
@@ -8,9 +8,6 @@ namespace AlbinRonnkvist.BandyTheGame.Scripts;
 /// </summary>
 public partial class SettingsMenu : Control
 {
-    private const string MainMenuPath = "res://Scenes/MainMenu.tscn";
-    private const string KeyBindingsPath = "res://Scenes/KeyBindings.tscn";
-
     /// <inheritdoc />
     public override void _Ready()
     {
@@ -20,7 +17,7 @@ public partial class SettingsMenu : Control
 
     private void BuildLayout()
     {
-        var background = new ColorRect { Color = new Color("#0b1b2b") };
+        var background = new ColorRect { Color = MenuPalette.Background };
         background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(background);
 
@@ -33,7 +30,7 @@ public partial class SettingsMenu : Control
             Text = "Settings",
             HorizontalAlignment = HorizontalAlignment.Center,
         };
-        title.AddThemeFontSizeOverride("font_size", 48);
+        title.AddThemeFontSizeOverride(ThemeProperties.FontSize, 48);
         box.AddChild(title);
 
         box.AddChild(new Control { CustomMinimumSize = new Vector2(0f, 20f) });
@@ -77,7 +74,7 @@ public partial class SettingsMenu : Control
 
     private void OnKeyBindings()
     {
-        GetTree().ChangeSceneToFile(KeyBindingsPath);
+        GetTree().ChangeSceneToFile(ScenePaths.KeyBindings);
     }
 
     private void OnVolumeChanged(double value)
@@ -92,6 +89,6 @@ public partial class SettingsMenu : Control
 
     private void OnBack()
     {
-        GetTree().ChangeSceneToFile(MainMenuPath);
+        GetTree().ChangeSceneToFile(ScenePaths.MainMenu);
     }
 }

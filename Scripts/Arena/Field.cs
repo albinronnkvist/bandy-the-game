@@ -2,7 +2,7 @@ using Godot;
 using Color = Godot.Color;
 using Vector3 = Godot.Vector3;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Arena;
 
 /// <summary>
 /// Generates a full-size bandy field with ice, field markings,
@@ -14,7 +14,7 @@ namespace AlbinRonnkvist.BandyTheGame.Scripts;
 /// X represents length, Y represents height and Z represents width.
 /// The field is centred around the world origin.
 /// </remarks>
-public partial class BandyField : Node3D
+public partial class Field : Node3D
 {
     /// <summary>
     /// Emitted when the ball fully enters a goal.
@@ -52,6 +52,14 @@ public partial class BandyField : Node3D
     /// Width of the goal mouth in metres (FIB regulation).
     /// </summary>
     public const float GoalWidth = 3.5f;
+
+    // Side boards
+    private const float BoardHeight = 0.15f;
+    private const float BoardCapHeight = 0.02f;
+    private const float BoardThickness = 0.1f;
+    private const float BoardCornerInset = 5f;
+    private const float BoardBounce = 0.3f;
+    private const float BoardEndTaperLength = 0.4f;
     private const float GoalHeight = 2.1f;
     private const float GoalUpperDepth = 1f;
     private const float GoalLowerDepth = 2f;
@@ -64,6 +72,8 @@ public partial class BandyField : Node3D
     private StandardMaterial3D _iceMaterial = null!;
     private StandardMaterial3D _markingMaterial = null!;
     private StandardMaterial3D _goalMaterial = null!;
+    private StandardMaterial3D _boardMaterial = null!;
+    private StandardMaterial3D _boardCapMaterial = null!;
 
     /// <summary>
     /// Gets or sets the playing field length in metres.
@@ -97,8 +107,175 @@ public partial class BandyField : Node3D
 
         CreateMaterials();
         CreateIceSurface();
+        CreateSideBoards();
         CreateFieldMarkings();
         CreateGoals();
+    }
+
+    /// <summary>
+    /// Creates a low metallic board along each long side that the ball can
+    /// bounce off. The boards stop <see cref="BoardCornerInset"/> metres before
+    /// each corner so corner play stays open. Lifted shots can still clear them.
+    /// </summary>
+    private void CreateSideBoards()
+    {
+        var boardLength = Length - 2f * BoardCornerInset;
+        if (boardLength <= 0f)
+        {
+            return;
+        }
+
+        var zOffset = HalfWidth + BoardThickness / 2f;
+        CreateSideBoard("SideBoardSouth", -zOffset, boardLength);
+        CreateSideBoard("SideBoardNorth", zOffset, boardLength);
+    }
+
+    private void CreateSideBoard(string name, float z, float length)
+    {
+        var bodyHeight = BoardHeight - BoardCapHeight;
+
+        var body = new StaticBody3D
+        {
+            Name = name,
+            Position = new Vector3(0f, 0f, z),
+            PhysicsMaterialOverride = new PhysicsMaterial { Friction = 0.3f, Bounce = BoardBounce },
+        };
+
+        body.AddChild(
+            new MeshInstance3D
+            {
+                Position = new Vector3(0f, bodyHeight / 2f, 0f),
+                Mesh = new BoxMesh { Size = new Vector3(length, bodyHeight, BoardThickness) },
+                MaterialOverride = _boardMaterial,
+            }
+        );
+
+        body.AddChild(
+            new MeshInstance3D
+            {
+                Position = new Vector3(0f, bodyHeight + BoardCapHeight / 2f, 0f),
+                Mesh = new BoxMesh { Size = new Vector3(length, BoardCapHeight, BoardThickness) },
+                MaterialOverride = _boardCapMaterial,
+            }
+        );
+
+        body.AddChild(
+            new CollisionShape3D
+            {
+                Position = new Vector3(0f, BoardHeight / 2f, 0f),
+                Shape = new BoxShape3D { Size = new Vector3(length, BoardHeight, BoardThickness) },
+            }
+        );
+
+        AddEndWedge(body, length / 2f, direction: 1);
+        AddEndWedge(body, -length / 2f, direction: -1);
+
+        AddChild(body);
+    }
+
+    /// <summary>
+    /// Adds a rounded-triangle wedge that tapers the board end into the ice.
+    /// <paramref name="direction"/> is +1 to extend toward +X, -1 toward -X.
+    /// </summary>
+    private void AddEndWedge(StaticBody3D body, float xAttach, int direction)
+    {
+        body.AddChild(
+            new MeshInstance3D
+            {
+                Position = new Vector3(xAttach, 0f, 0f),
+                Scale = new Vector3(direction, 1f, 1f),
+                Mesh = BuildEndWedgeMesh(),
+                MaterialOverride = _boardMaterial,
+            }
+        );
+
+        body.AddChild(
+            new CollisionShape3D
+            {
+                Position = new Vector3(
+                    xAttach + direction * BoardEndTaperLength / 2f,
+                    BoardHeight / 2f,
+                    0f
+                ),
+                Shape = new BoxShape3D
+                {
+                    Size = new Vector3(BoardEndTaperLength, BoardHeight, BoardThickness),
+                },
+            }
+        );
+    }
+
+    /// <summary>
+    /// Builds a mesh whose profile (XY) is a quarter of an ellipse with
+    /// semi-axes <see cref="BoardEndTaperLength"/> and <see cref="BoardHeight"/>,
+    /// extruded along Z by <see cref="BoardThickness"/>. The flat vertical face
+    /// sits at X=0 (board side) and the arc merges into the ice at X=taperLength.
+    /// </summary>
+    private static ArrayMesh BuildEndWedgeMesh()
+    {
+        const int segments = 16;
+        var taperLength = BoardEndTaperLength;
+        var height = BoardHeight;
+        var halfDepth = BoardThickness / 2f;
+
+        var arc = new Vector3[segments + 1];
+        for (var i = 0; i <= segments; i++)
+        {
+            var alpha = Mathf.Pi + (i / (float)segments) * (Mathf.Pi / 2f);
+            arc[i] = new Vector3(
+                taperLength * (1f + Mathf.Cos(alpha)),
+                height * (1f + Mathf.Sin(alpha)),
+                0f
+            );
+        }
+
+        using var st = new SurfaceTool();
+        st.Begin(Mesh.PrimitiveType.Triangles);
+
+        // Curved outer surface (strip between back and front slices).
+        for (var i = 0; i < segments; i++)
+        {
+            var p1 = new Vector3(arc[i].X, arc[i].Y, -halfDepth);
+            var p2 = new Vector3(arc[i + 1].X, arc[i + 1].Y, -halfDepth);
+            var p3 = new Vector3(arc[i].X, arc[i].Y, halfDepth);
+            var p4 = new Vector3(arc[i + 1].X, arc[i + 1].Y, halfDepth);
+
+            st.AddVertex(p1);
+            st.AddVertex(p3);
+            st.AddVertex(p4);
+            st.AddVertex(p1);
+            st.AddVertex(p4);
+            st.AddVertex(p2);
+        }
+
+        // Front and back triangular caps.
+        var backCorner = new Vector3(0f, 0f, -halfDepth);
+        var frontCorner = new Vector3(0f, 0f, halfDepth);
+        for (var i = 0; i < segments; i++)
+        {
+            st.AddVertex(backCorner);
+            st.AddVertex(new Vector3(arc[i].X, arc[i].Y, -halfDepth));
+            st.AddVertex(new Vector3(arc[i + 1].X, arc[i + 1].Y, -halfDepth));
+
+            st.AddVertex(frontCorner);
+            st.AddVertex(new Vector3(arc[i + 1].X, arc[i + 1].Y, halfDepth));
+            st.AddVertex(new Vector3(arc[i].X, arc[i].Y, halfDepth));
+        }
+
+        // Flat base on the ice.
+        var b0 = new Vector3(0f, 0f, -halfDepth);
+        var b1 = new Vector3(taperLength, 0f, -halfDepth);
+        var b2 = new Vector3(taperLength, 0f, halfDepth);
+        var b3 = new Vector3(0f, 0f, halfDepth);
+        st.AddVertex(b0);
+        st.AddVertex(b1);
+        st.AddVertex(b2);
+        st.AddVertex(b0);
+        st.AddVertex(b2);
+        st.AddVertex(b3);
+
+        st.GenerateNormals();
+        return (ArrayMesh)st.Commit();
     }
 
     /// <summary>
@@ -120,6 +297,21 @@ public partial class BandyField : Node3D
         };
 
         _goalMaterial = new StandardMaterial3D { AlbedoColor = Colors.Red, Roughness = 0.5f };
+
+        _boardMaterial = new StandardMaterial3D
+        {
+            AlbedoColor = new Color("#D5D9DC"),
+            Metallic = 0.9f,
+            MetallicSpecular = 0.5f,
+            Roughness = 0.25f,
+        };
+
+        _boardCapMaterial = new StandardMaterial3D
+        {
+            AlbedoColor = Colors.Black,
+            Roughness = 0.9f,
+            Metallic = 0f,
+        };
     }
 
     /// <summary>
@@ -371,7 +563,7 @@ public partial class BandyField : Node3D
 
         trigger.BodyEntered += body =>
         {
-            if (body is BandyBall)
+            if (body is Ball)
             {
                 EmitSignal(SignalName.GoalScored, scoringSide);
             }

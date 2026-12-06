@@ -1,6 +1,6 @@
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Arena;
 
 /// <summary>
 /// Anything that can hold and dribble the ball.
@@ -13,8 +13,13 @@ public interface IBallCarrier
     Vector3 GlobalPosition { get; }
 
     /// <summary>
+    /// Which team the carrier belongs to: -1 west, +1 east.
+    /// </summary>
+    int TeamSide { get; }
+
+    /// <summary>
     /// Releases possession and resets internal possession state.
-    /// Called by <see cref="BandyBall.TryClaim"/> when another carrier takes over.
+    /// Called by <see cref="Ball.TryClaim"/> when another carrier takes over.
     /// </summary>
     void DropPossession();
 }
