@@ -1,6 +1,6 @@
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts.Match;
+namespace AlbinRonnkvist.BandyTheGame.Scripts;
 
 /// <summary>
 /// Owns match-wide game flow: runs the clock across two halves, resets the

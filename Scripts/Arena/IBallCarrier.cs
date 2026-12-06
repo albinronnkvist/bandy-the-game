@@ -1,6 +1,6 @@
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts.Players;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Arena;
 
 /// <summary>
 /// Anything that can hold and dribble the ball.

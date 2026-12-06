@@ -1,15 +1,19 @@
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts.Match;
+namespace AlbinRonnkvist.BandyTheGame.Scripts;
 
-public partial class Main : Node3D
+/// <summary>
+/// Owns the running match scene: field, ball, players, teams, goalies,
+/// flow, HUD, audio, lighting and camera. One <see cref="Match"/> instance
+/// corresponds to one bandy match.
+/// </summary>
+public partial class Match : Node3D
 {
+    /// <inheritdoc />
     public override void _Ready()
     {
         var hud = new MatchHud();
         AddChild(hud);
-
-        AddChild(new PauseMenu { Name = "PauseMenu" });
 
         var field = new Field();
         AddChild(field);
@@ -23,7 +27,6 @@ public partial class Main : Node3D
             Position = new Vector3(-3f, 0f, 0f),
             Ball = ball,
         };
-
         AddChild(player);
 
         AddChild(
@@ -88,14 +91,14 @@ public partial class Main : Node3D
             }
         );
 
-        var light = new DirectionalLight3D
-        {
-            RotationDegrees = new Vector3(-60, -30, 0),
-            LightEnergy = 1.5f,
-            ShadowEnabled = true,
-        };
-
-        AddChild(light);
+        AddChild(
+            new DirectionalLight3D
+            {
+                RotationDegrees = new Vector3(-60, -30, 0),
+                LightEnergy = 1.5f,
+                ShadowEnabled = true,
+            }
+        );
 
         AddChild(
             new BroadcastCamera

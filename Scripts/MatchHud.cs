@@ -1,6 +1,6 @@
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts.Match;
+namespace AlbinRonnkvist.BandyTheGame.Scripts;
 
 /// <summary>
 /// Minimal in-game HUD: running match clock and West/East scores in a top banner.
