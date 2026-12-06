@@ -55,7 +55,9 @@ public partial class Field : Node3D
 
     // Side boards
     private const float BoardHeight = 0.15f;
+    private const float BoardCapHeight = 0.02f;
     private const float BoardThickness = 0.1f;
+    private const float BoardCornerInset = 5f;
     private const float BoardBounce = 0.6f;
     private const float GoalHeight = 2.1f;
     private const float GoalUpperDepth = 1f;
@@ -69,6 +71,8 @@ public partial class Field : Node3D
     private StandardMaterial3D _iceMaterial = null!;
     private StandardMaterial3D _markingMaterial = null!;
     private StandardMaterial3D _goalMaterial = null!;
+    private StandardMaterial3D _boardMaterial = null!;
+    private StandardMaterial3D _boardCapMaterial = null!;
 
     /// <summary>
     /// Gets or sets the playing field length in metres.
@@ -108,27 +112,61 @@ public partial class Field : Node3D
     }
 
     /// <summary>
-    /// Creates a low board along each long side that the ball can bounce off.
-    /// Lifted shots can clear them and leave play.
+    /// Creates a low metallic board along each long side that the ball can
+    /// bounce off. The boards stop <see cref="BoardCornerInset"/> metres before
+    /// each corner so corner play stays open. Lifted shots can still clear them.
     /// </summary>
     private void CreateSideBoards()
     {
-        var boardSize = new Vector3(Length, BoardHeight, BoardThickness);
-        var y = BoardHeight / 2f;
-        var zOffset = HalfWidth + BoardThickness / 2f;
+        var boardLength = Length - 2f * BoardCornerInset;
+        if (boardLength <= 0f)
+        {
+            return;
+        }
 
-        CreateSideBoard("SideBoardSouth", new Vector3(0f, y, -zOffset), boardSize);
-        CreateSideBoard("SideBoardNorth", new Vector3(0f, y, zOffset), boardSize);
+        var zOffset = HalfWidth + BoardThickness / 2f;
+        CreateSideBoard("SideBoardSouth", -zOffset, boardLength);
+        CreateSideBoard("SideBoardNorth", zOffset, boardLength);
     }
 
-    private void CreateSideBoard(string name, Vector3 position, Vector3 size)
+    private void CreateSideBoard(string name, float z, float length)
     {
-        var body = CreateStaticBox(name, position, size, _goalMaterial);
-        body.PhysicsMaterialOverride = new PhysicsMaterial
+        var bodyHeight = BoardHeight - BoardCapHeight;
+
+        var body = new StaticBody3D
         {
-            Friction = 0.3f,
-            Bounce = BoardBounce,
+            Name = name,
+            Position = new Vector3(0f, 0f, z),
+            PhysicsMaterialOverride = new PhysicsMaterial { Friction = 0.3f, Bounce = BoardBounce },
         };
+
+        body.AddChild(
+            new MeshInstance3D
+            {
+                Position = new Vector3(0f, bodyHeight / 2f, 0f),
+                Mesh = new BoxMesh { Size = new Vector3(length, bodyHeight, BoardThickness) },
+                MaterialOverride = _boardMaterial,
+            }
+        );
+
+        body.AddChild(
+            new MeshInstance3D
+            {
+                Position = new Vector3(0f, bodyHeight + BoardCapHeight / 2f, 0f),
+                Mesh = new BoxMesh { Size = new Vector3(length, BoardCapHeight, BoardThickness) },
+                MaterialOverride = _boardCapMaterial,
+            }
+        );
+
+        body.AddChild(
+            new CollisionShape3D
+            {
+                Position = new Vector3(0f, BoardHeight / 2f, 0f),
+                Shape = new BoxShape3D { Size = new Vector3(length, BoardHeight, BoardThickness) },
+            }
+        );
+
+        AddChild(body);
     }
 
     /// <summary>
@@ -150,6 +188,21 @@ public partial class Field : Node3D
         };
 
         _goalMaterial = new StandardMaterial3D { AlbedoColor = Colors.Red, Roughness = 0.5f };
+
+        _boardMaterial = new StandardMaterial3D
+        {
+            AlbedoColor = new Color("#B8BCBE"),
+            Metallic = 0.9f,
+            MetallicSpecular = 0.5f,
+            Roughness = 0.3f,
+        };
+
+        _boardCapMaterial = new StandardMaterial3D
+        {
+            AlbedoColor = Colors.Black,
+            Roughness = 0.9f,
+            Metallic = 0f,
+        };
     }
 
     /// <summary>
