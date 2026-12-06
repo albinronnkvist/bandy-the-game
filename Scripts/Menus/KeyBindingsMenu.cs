@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts.UI;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Menus;
 
 /// <summary>
 /// Keyboard rebinding screen. Each action gets a button showing its current

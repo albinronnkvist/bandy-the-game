@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://Scripts/UI/MainMenu.cs" id="1_mmenu"]
+[ext_resource type="Script" path="res://Scripts/Menus/MainMenu.cs" id="1_mmenu"]
 
 [node name="MainMenu" type="Control"]
 anchor_right = 1.0

@@ -1,6 +1,6 @@
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts.UI;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Menus;
 
 /// <summary>
 /// Title screen shown at boot. Play switches to the match scene; Quit exits.
