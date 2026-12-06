@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Players;
 
 /// <summary>
 /// Spawns a team of outfield skaters at a 4-3-3 formation on the team's

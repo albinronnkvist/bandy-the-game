@@ -1,5 +1,5 @@
 using Godot;
-using static AlbinRonnkvist.BandyTheGame.Scripts.Ball;
+using static AlbinRonnkvist.BandyTheGame.Scripts.Arena.Ball;
 
 namespace AlbinRonnkvist.BandyTheGame.Scripts.Players;
 

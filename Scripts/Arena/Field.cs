@@ -2,7 +2,7 @@ using Godot;
 using Color = Godot.Color;
 using Vector3 = Godot.Vector3;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Arena;
 
 /// <summary>
 /// Generates a full-size bandy field with ice, field markings,

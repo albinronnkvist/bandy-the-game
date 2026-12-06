@@ -1,6 +1,6 @@
 using Godot;
 
-namespace AlbinRonnkvist.BandyTheGame.Scripts;
+namespace AlbinRonnkvist.BandyTheGame.Scripts.Arena;
 
 /// <summary>
 /// Physics ball modelled roughly on FIB specifications.
