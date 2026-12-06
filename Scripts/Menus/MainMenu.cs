@@ -7,9 +7,6 @@ namespace AlbinRonnkvist.BandyTheGame.Scripts.Menus;
 /// </summary>
 public partial class MainMenu : Control
 {
-    private const string MatchScenePath = "res://Scenes/Main.tscn";
-    private const string SettingsScenePath = "res://Scenes/Settings.tscn";
-
     /// <inheritdoc />
     public override void _Ready()
     {
@@ -24,7 +21,7 @@ public partial class MainMenu : Control
 
     private void BuildLayout()
     {
-        var background = new ColorRect { Color = new Color("#0b1b2b") };
+        var background = new ColorRect { Color = MenuPalette.Background };
         background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(background);
 
@@ -41,7 +38,7 @@ public partial class MainMenu : Control
             Text = "Bandy The Game",
             HorizontalAlignment = HorizontalAlignment.Center,
         };
-        title.AddThemeFontSizeOverride("font_size", 56);
+        title.AddThemeFontSizeOverride(ThemeProperties.FontSize, 56);
         box.AddChild(title);
 
         var spacer = new Control { CustomMinimumSize = new Vector2(0f, 24f) };
@@ -62,12 +59,12 @@ public partial class MainMenu : Control
 
     private void OnPlay()
     {
-        GetTree().ChangeSceneToFile(MatchScenePath);
+        GetTree().ChangeSceneToFile(ScenePaths.Main);
     }
 
     private void OnSettings()
     {
-        GetTree().ChangeSceneToFile(SettingsScenePath);
+        GetTree().ChangeSceneToFile(ScenePaths.Settings);
     }
 
     private void OnQuit()

@@ -9,8 +9,6 @@ namespace AlbinRonnkvist.BandyTheGame.Scripts.Menus;
 /// </summary>
 public partial class KeyBindingsMenu : Control
 {
-    private const string SettingsScenePath = "res://Scenes/Settings.tscn";
-
     private readonly Dictionary<string, Button> _buttons = new();
     private string? _rebindingAction;
 
@@ -40,7 +38,7 @@ public partial class KeyBindingsMenu : Control
 
     private void BuildLayout()
     {
-        var background = new ColorRect { Color = new Color("#0b1b2b") };
+        var background = new ColorRect { Color = MenuPalette.Background };
         background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(background);
 
@@ -53,7 +51,7 @@ public partial class KeyBindingsMenu : Control
             Text = "Keyboard bindings",
             HorizontalAlignment = HorizontalAlignment.Center,
         };
-        title.AddThemeFontSizeOverride("font_size", 36);
+        title.AddThemeFontSizeOverride(ThemeProperties.FontSize, 36);
         box.AddChild(title);
 
         box.AddChild(new Control { CustomMinimumSize = new Vector2(0f, 12f) });
@@ -94,6 +92,6 @@ public partial class KeyBindingsMenu : Control
 
     private void OnBack()
     {
-        GetTree().ChangeSceneToFile(SettingsScenePath);
+        GetTree().ChangeSceneToFile(ScenePaths.Settings);
     }
 }
