@@ -93,10 +93,26 @@ public partial class Match : Node3D
         );
 
         AddChild(
+            new WorldEnvironment
+            {
+                Environment = new Godot.Environment
+                {
+                    BackgroundMode = Godot.Environment.BGMode.Sky,
+                    Sky = new Sky { SkyMaterial = new ProceduralSkyMaterial() },
+                    AmbientLightSource = Godot.Environment.AmbientSource.Sky,
+                    AmbientLightEnergy = 0.5f,
+                    FogEnabled = true,
+                    FogDensity = 0.003f,
+                    FogLightColor = new Color("#c9d9e8"),
+                },
+            }
+        );
+
+        AddChild(
             new DirectionalLight3D
             {
-                RotationDegrees = new Vector3(-60, -30, 0),
-                LightEnergy = 1.5f,
+                RotationDegrees = new Vector3(-55, -35, 0),
+                LightEnergy = 1.2f,
                 ShadowEnabled = true,
             }
         );

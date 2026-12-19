@@ -38,7 +38,25 @@ public abstract partial class Player : CharacterBody3D
             {
                 Position = Vector3.Up * (BodyHeight / 2f),
                 Mesh = new CapsuleMesh { Radius = BodyRadius, Height = BodyHeight },
-                MaterialOverride = new StandardMaterial3D { AlbedoColor = TeamColor },
+                MaterialOverride = new StandardMaterial3D
+                {
+                    AlbedoColor = TeamColor,
+                    Roughness = 0.55f,
+                },
+            }
+        );
+
+        var helmetRadius = BodyRadius * 0.85f;
+        AddChild(
+            new MeshInstance3D
+            {
+                Position = Vector3.Up * (BodyHeight - helmetRadius * 0.4f),
+                Mesh = new SphereMesh { Radius = helmetRadius, Height = helmetRadius * 2f },
+                MaterialOverride = new StandardMaterial3D
+                {
+                    AlbedoColor = Colors.Black,
+                    Roughness = 0.35f,
+                },
             }
         );
     }
