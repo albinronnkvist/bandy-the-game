@@ -37,8 +37,14 @@ public abstract partial class Player : CharacterBody3D
         AddChild(model);
 
         BuildHumanoid(model);
-        BuildStick(model);
+        BuildEquipment(model);
     }
+
+    /// <summary>
+    /// Adds role-specific equipment to <paramref name="model"/>. Default is
+    /// nothing; outfielders add a stick, goalies add gloves and leg pads.
+    /// </summary>
+    protected virtual void BuildEquipment(Node3D model) { }
 
     private void BuildHumanoid(Node3D model)
     {
@@ -53,13 +59,14 @@ public abstract partial class Player : CharacterBody3D
         };
         var helmet = new StandardMaterial3D { AlbedoColor = Colors.Black, Roughness = 0.35f };
 
-        foreach (var zOff in new[] { -0.12f, 0.12f })
+        // Legs and skates side-by-side across X; skate blade extends along Z (direction of travel).
+        foreach (var xOff in new[] { -0.12f, 0.12f })
         {
             model.AddChild(
                 new MeshInstance3D
                 {
-                    Position = new Vector3(0f, 0.04f, zOff),
-                    Mesh = new BoxMesh { Size = new Vector3(0.28f, 0.08f, 0.1f) },
+                    Position = new Vector3(xOff, 0.04f, 0f),
+                    Mesh = new BoxMesh { Size = new Vector3(0.1f, 0.08f, 0.28f) },
                     MaterialOverride = skate,
                 }
             );
@@ -67,7 +74,7 @@ public abstract partial class Player : CharacterBody3D
             model.AddChild(
                 new MeshInstance3D
                 {
-                    Position = new Vector3(0f, 0.53f, zOff),
+                    Position = new Vector3(xOff, 0.53f, 0f),
                     Mesh = new CapsuleMesh { Radius = 0.1f, Height = 0.9f },
                     MaterialOverride = pants,
                 }
@@ -83,12 +90,12 @@ public abstract partial class Player : CharacterBody3D
             }
         );
 
-        foreach (var zOff in new[] { -0.28f, 0.28f })
+        foreach (var xOff in new[] { -0.28f, 0.28f })
         {
             model.AddChild(
                 new MeshInstance3D
                 {
-                    Position = new Vector3(0f, 1.22f, zOff),
+                    Position = new Vector3(xOff, 1.22f, 0f),
                     Mesh = new CapsuleMesh { Radius = 0.07f, Height = 0.55f },
                     MaterialOverride = jersey,
                 }
@@ -111,54 +118,6 @@ public abstract partial class Player : CharacterBody3D
                 Scale = new Vector3(1f, 0.6f, 1f),
                 Mesh = new SphereMesh { Radius = 0.14f, Height = 0.28f },
                 MaterialOverride = helmet,
-            }
-        );
-    }
-
-    private static void BuildStick(Node3D model)
-    {
-        var shaftMat = new StandardMaterial3D
-        {
-            AlbedoColor = new Color("#8b5a2b"),
-            Roughness = 0.75f,
-        };
-        var bladeMat = new StandardMaterial3D
-        {
-            AlbedoColor = new Color("#2b1a0e"),
-            Roughness = 0.6f,
-        };
-
-        // Pivot at the right hand, tilted forward-down so the blade ends near
-        // the stick-end carry point just in front of the player.
-        var stick = new Node3D
-        {
-            Name = "Stick",
-            Position = new Vector3(0.15f, 1.1f, -0.1f),
-            RotationDegrees = new Vector3(65f, 0f, 15f),
-        };
-        model.AddChild(stick);
-
-        stick.AddChild(
-            new MeshInstance3D
-            {
-                Position = new Vector3(0f, -0.6f, 0f),
-                Mesh = new CylinderMesh
-                {
-                    TopRadius = 0.015f,
-                    BottomRadius = 0.018f,
-                    Height = 1.2f,
-                },
-                MaterialOverride = shaftMat,
-            }
-        );
-
-        stick.AddChild(
-            new MeshInstance3D
-            {
-                Position = new Vector3(0f, -1.2f, 0.04f),
-                RotationDegrees = new Vector3(0f, 0f, 20f),
-                Mesh = new BoxMesh { Size = new Vector3(0.18f, 0.04f, 0.08f) },
-                MaterialOverride = bladeMat,
             }
         );
     }
