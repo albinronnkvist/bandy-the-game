@@ -52,6 +52,10 @@ public abstract partial class OutfieldPlayer : Player, IBallCarrier
     [Export]
     public int TeamSide { get; set; }
 
+    /// <summary>X coordinate of the goal this player's team attacks.</summary>
+    [Export]
+    public float AttackGoalX { get; set; } = 55f;
+
     /// <summary>True while this skater is carrying the ball.</summary>
     public bool HasPossession { get; protected set; }
 
@@ -73,6 +77,14 @@ public abstract partial class OutfieldPlayer : Player, IBallCarrier
         HasPossession = false;
         PickupCooldown = PickupCooldownSeconds;
         Ball?.ReleaseFrom(this);
+    }
+
+    /// <inheritdoc />
+    public override void _Ready()
+    {
+        base._Ready();
+
+        AddToGroup(PlayerGroups.For(TeamSide));
     }
 
     /// <inheritdoc />

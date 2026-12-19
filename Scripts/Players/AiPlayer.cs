@@ -13,10 +13,6 @@ public partial class AiPlayer : OutfieldPlayer
     [Export]
     public float ArrivalRadius { get; set; } = 0.8f;
 
-    /// <summary>X coordinate the AI dribbles toward when carrying the ball.</summary>
-    [Export]
-    public float AttackGoalX { get; set; } = -55f;
-
     /// <summary>Positional role used to weight home vs ball pursuit.</summary>
     [Export]
     public PlayerRole Role { get; set; } = PlayerRole.Mid;
@@ -34,6 +30,7 @@ public partial class AiPlayer : OutfieldPlayer
         Deceleration = 1.5f;
         TurnRate = Mathf.Pi * 1.2f;
         TeamColor = Colors.Red;
+        AttackGoalX = -55f;
     }
 
     /// <inheritdoc />
