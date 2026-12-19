@@ -41,6 +41,12 @@ public partial class Team : Node
     public float MaxFormationShift { get; set; } = 15f;
 
     /// <summary>
+    /// Jersey colour applied to every spawned outfield skater.
+    /// </summary>
+    [Export]
+    public Color TeamColor { get; set; } = Colors.Red;
+
+    /// <summary>
     /// Ball reference forwarded to every spawned skater.
     /// </summary>
     public Ball? Ball { get; set; }
@@ -65,6 +71,7 @@ public partial class Team : Node
                 Role = role,
                 HomePosition = position,
                 TeamSide = Side,
+                TeamColor = TeamColor,
             };
 
             AddChild(skater);

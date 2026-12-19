@@ -9,6 +9,11 @@ namespace AlbinRonnkvist.BandyTheGame.Scripts.Matches;
 /// </summary>
 public partial class Match : Node3D
 {
+    private static readonly Color WestTeamColor = new("#2a56d0");
+    private static readonly Color EastTeamColor = new("#d63a3a");
+    private static readonly Color WestGoalieColor = new("#2ea84a");
+    private static readonly Color EastGoalieColor = new("#e8a822");
+
     /// <inheritdoc />
     public override void _Ready()
     {
@@ -28,6 +33,7 @@ public partial class Match : Node3D
             Ball = ball,
             TeamSide = -1,
             AttackGoalX = 55f,
+            TeamColor = WestTeamColor,
         };
         AddChild(player);
 
@@ -38,6 +44,7 @@ public partial class Match : Node3D
                 Side = -1,
                 AttackGoalX = 55f,
                 Ball = ball,
+                TeamColor = WestTeamColor,
             }
         );
 
@@ -48,6 +55,7 @@ public partial class Match : Node3D
                 Side = +1,
                 AttackGoalX = -55f,
                 Ball = ball,
+                TeamColor = EastTeamColor,
             }
         );
 
@@ -61,6 +69,7 @@ public partial class Match : Node3D
                 Side = -1,
                 Ball = ball,
                 Position = new Vector3(-goalieX, 0f, 0f),
+                TeamColor = WestGoalieColor,
             }
         );
 
@@ -71,6 +80,7 @@ public partial class Match : Node3D
                 Side = +1,
                 Ball = ball,
                 Position = new Vector3(goalieX, 0f, 0f),
+                TeamColor = EastGoalieColor,
             }
         );
 
