@@ -285,8 +285,13 @@ public partial class Field : Node3D
     {
         _iceMaterial = new StandardMaterial3D
         {
-            AlbedoColor = new Color("#E8F4FA"),
-            Roughness = 0.2f,
+            AlbedoColor = new Color("#DBE9F4"),
+            Roughness = 0.08f,
+            Metallic = 0.1f,
+            MetallicSpecular = 0.7f,
+            ClearcoatEnabled = true,
+            Clearcoat = 0.3f,
+            ClearcoatRoughness = 0.1f,
         };
 
         _markingMaterial = new StandardMaterial3D

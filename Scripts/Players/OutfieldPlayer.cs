@@ -52,6 +52,10 @@ public abstract partial class OutfieldPlayer : Player, IBallCarrier
     [Export]
     public int TeamSide { get; set; }
 
+    /// <summary>X coordinate of the goal this player's team attacks.</summary>
+    [Export]
+    public float AttackGoalX { get; set; } = 55f;
+
     /// <summary>True while this skater is carrying the ball.</summary>
     public bool HasPossession { get; protected set; }
 
@@ -73,6 +77,65 @@ public abstract partial class OutfieldPlayer : Player, IBallCarrier
         HasPossession = false;
         PickupCooldown = PickupCooldownSeconds;
         Ball?.ReleaseFrom(this);
+    }
+
+    /// <inheritdoc />
+    public override void _Ready()
+    {
+        base._Ready();
+
+        AddToGroup(PlayerGroups.For(TeamSide));
+    }
+
+    /// <inheritdoc />
+    protected override void BuildEquipment(Node3D model)
+    {
+        System.ArgumentNullException.ThrowIfNull(model);
+
+        var shaftMat = new StandardMaterial3D
+        {
+            AlbedoColor = new Color("#8b5a2b"),
+            Roughness = 0.75f,
+        };
+        var bladeMat = new StandardMaterial3D
+        {
+            AlbedoColor = new Color("#2b1a0e"),
+            Roughness = 0.6f,
+        };
+
+        // Pivot at the right hand, tilted forward-down so the blade ends near
+        // the stick-end carry point just in front of the player.
+        var stick = new Node3D
+        {
+            Name = "Stick",
+            Position = new Vector3(0.28f, 1.1f, -0.1f),
+            RotationDegrees = new Vector3(65f, 0f, 15f),
+        };
+        model.AddChild(stick);
+
+        stick.AddChild(
+            new MeshInstance3D
+            {
+                Position = new Vector3(0f, -0.6f, 0f),
+                Mesh = new CylinderMesh
+                {
+                    TopRadius = 0.015f,
+                    BottomRadius = 0.018f,
+                    Height = 1.2f,
+                },
+                MaterialOverride = shaftMat,
+            }
+        );
+
+        stick.AddChild(
+            new MeshInstance3D
+            {
+                Position = new Vector3(0f, -1.2f, 0.04f),
+                RotationDegrees = new Vector3(0f, 0f, 20f),
+                Mesh = new BoxMesh { Size = new Vector3(0.18f, 0.04f, 0.08f) },
+                MaterialOverride = bladeMat,
+            }
+        );
     }
 
     /// <inheritdoc />
@@ -129,6 +192,12 @@ public abstract partial class OutfieldPlayer : Player, IBallCarrier
             }
 
             return;
+        }
+
+        // Pick up externally-assigned possession (e.g. kickoff via Ball.TryClaim).
+        if (Ball.Carrier == this && !HasPossession)
+        {
+            HasPossession = true;
         }
 
         var forward = -GlobalTransform.Basis.Z;

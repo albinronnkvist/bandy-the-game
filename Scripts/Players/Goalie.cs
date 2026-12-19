@@ -78,6 +78,57 @@ public partial class Goalie : Player
     }
 
     /// <inheritdoc />
+    protected override void BuildEquipment(Node3D model)
+    {
+        System.ArgumentNullException.ThrowIfNull(model);
+
+        var padMat = new StandardMaterial3D
+        {
+            AlbedoColor = new Color("#f0e4b8"),
+            Roughness = 0.65f,
+        };
+        var gloveMat = new StandardMaterial3D
+        {
+            AlbedoColor = new Color("#d84a2c"),
+            Roughness = 0.5f,
+        };
+
+        // Thick leg pads covering the front of each leg from skate to thigh.
+        foreach (var xOff in new[] { -0.12f, 0.12f })
+        {
+            model.AddChild(
+                new MeshInstance3D
+                {
+                    Position = new Vector3(xOff, 0.5f, -0.16f),
+                    Mesh = new BoxMesh { Size = new Vector3(0.28f, 0.95f, 0.12f) },
+                    MaterialOverride = padMat,
+                }
+            );
+        }
+
+        // Big catching glove on the left hand, blocker-like glove on the right.
+        var glove = new BoxMesh { Size = new Vector3(0.22f, 0.22f, 0.18f) };
+
+        model.AddChild(
+            new MeshInstance3D
+            {
+                Position = new Vector3(-0.3f, 0.9f, -0.05f),
+                Mesh = glove,
+                MaterialOverride = gloveMat,
+            }
+        );
+
+        model.AddChild(
+            new MeshInstance3D
+            {
+                Position = new Vector3(0.3f, 0.9f, -0.05f),
+                Mesh = glove,
+                MaterialOverride = gloveMat,
+            }
+        );
+    }
+
+    /// <inheritdoc />
     public override void _PhysicsProcess(double delta)
     {
         if (Ball is null)

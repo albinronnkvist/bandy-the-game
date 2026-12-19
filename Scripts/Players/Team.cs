@@ -41,6 +41,12 @@ public partial class Team : Node
     public float MaxFormationShift { get; set; } = 15f;
 
     /// <summary>
+    /// Jersey colour applied to every spawned outfield skater.
+    /// </summary>
+    [Export]
+    public Color TeamColor { get; set; } = Colors.Red;
+
+    /// <summary>
     /// Ball reference forwarded to every spawned skater.
     /// </summary>
     public Ball? Ball { get; set; }
@@ -65,6 +71,7 @@ public partial class Team : Node
                 Role = role,
                 HomePosition = position,
                 TeamSide = Side,
+                TeamColor = TeamColor,
             };
 
             AddChild(skater);
@@ -91,6 +98,41 @@ public partial class Team : Node
         {
             skater.HomePosition = baseHome + offset;
         }
+    }
+
+    /// <summary>
+    /// Puts the team's central midfielder on the <paramref name="centre"/> spot
+    /// and hands them <paramref name="ball"/>. Called at kickoff.
+    /// </summary>
+    public void TakeKickoff(Vector3 centre, Ball ball)
+    {
+        System.ArgumentNullException.ThrowIfNull(ball);
+
+        AiPlayer? mid = null;
+        var bestZ = float.MaxValue;
+        foreach (var (skater, baseHome) in _slots)
+        {
+            if (skater.Role != PlayerRole.Mid)
+            {
+                continue;
+            }
+
+            var zAbs = Mathf.Abs(baseHome.Z);
+            if (zAbs < bestZ)
+            {
+                bestZ = zAbs;
+                mid = skater;
+            }
+        }
+
+        if (mid is null)
+        {
+            return;
+        }
+
+        mid.GlobalPosition = centre + new Vector3(Mathf.Sign(Side) * 0.5f, 0f, 0f);
+        mid.Velocity = Vector3.Zero;
+        ball.TryClaim(mid);
     }
 
     private (Vector3 Position, PlayerRole Role)[] BuildFormation()

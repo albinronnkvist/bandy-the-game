@@ -35,7 +35,7 @@ Make the skater feel alive before anything else moves.
 
 - [x] **3.1** Pass (face button): release the ball with a speed derived from stick tilt or charge time; aim down current facing.
 - [x] **3.2** Shot (other face button): higher impulse, flatter trajectory; charge meter.
-- [ ] **3.3** Aim assist / nudge toward intent (teammate direction, open net).
+- [x] **3.3** Aim assist / nudge toward intent (teammate direction, open net).
 
 ## M4 — Goals and score
 
@@ -73,7 +73,7 @@ Make the skater feel alive before anything else moves.
 - [x] **9.1** Main menu, pause menu, settings.
 - [x] **9.2** Controller rebinding UI. _(Keyboard rebinding only; gamepad buttons stay as declared in project.godot.)_
 - [x] **9.3** Placeholder commentary / crowd SFX. _(Wiring + log cues; drop audio assets into res://Assets/audio/ and assign streams on the MatchAudio players.)_
-- [ ] **9.4** First pass at skater and ice visual fidelity.
+- [x] **9.4** First pass at skater and ice visual fidelity.
 
 ## Out of scope for now
 

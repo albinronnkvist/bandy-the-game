@@ -9,6 +9,11 @@ namespace AlbinRonnkvist.BandyTheGame.Scripts.Matches;
 /// </summary>
 public partial class Match : Node3D
 {
+    private static readonly Color WestTeamColor = new("#2a56d0");
+    private static readonly Color EastTeamColor = new("#d63a3a");
+    private static readonly Color WestGoalieColor = new("#2ea84a");
+    private static readonly Color EastGoalieColor = new("#e8a822");
+
     /// <inheritdoc />
     public override void _Ready()
     {
@@ -27,28 +32,30 @@ public partial class Match : Node3D
             Position = new Vector3(-3f, 0f, 0f),
             Ball = ball,
             TeamSide = -1,
+            AttackGoalX = 55f,
+            TeamColor = WestTeamColor,
         };
         AddChild(player);
 
-        AddChild(
-            new Team
-            {
-                Name = "TeamWest",
-                Side = -1,
-                AttackGoalX = 55f,
-                Ball = ball,
-            }
-        );
+        var teamWest = new Team
+        {
+            Name = "TeamWest",
+            Side = -1,
+            AttackGoalX = 55f,
+            Ball = ball,
+            TeamColor = WestTeamColor,
+        };
+        AddChild(teamWest);
 
-        AddChild(
-            new Team
-            {
-                Name = "TeamEast",
-                Side = +1,
-                AttackGoalX = -55f,
-                Ball = ball,
-            }
-        );
+        var teamEast = new Team
+        {
+            Name = "TeamEast",
+            Side = +1,
+            AttackGoalX = -55f,
+            Ball = ball,
+            TeamColor = EastTeamColor,
+        };
+        AddChild(teamEast);
 
         const float creaseOffsetFromGoalLine = 0.5f;
         var goalieX = field.Length / 2f - creaseOffsetFromGoalLine;
@@ -60,6 +67,7 @@ public partial class Match : Node3D
                 Side = -1,
                 Ball = ball,
                 Position = new Vector3(-goalieX, 0f, 0f),
+                TeamColor = WestGoalieColor,
             }
         );
 
@@ -70,6 +78,7 @@ public partial class Match : Node3D
                 Side = +1,
                 Ball = ball,
                 Position = new Vector3(goalieX, 0f, 0f),
+                TeamColor = EastGoalieColor,
             }
         );
 
@@ -79,6 +88,8 @@ public partial class Match : Node3D
                 Field = field,
                 Ball = ball,
                 HumanPlayer = player,
+                TeamWest = teamWest,
+                TeamEast = teamEast,
                 Hud = hud,
             }
         );
@@ -93,10 +104,26 @@ public partial class Match : Node3D
         );
 
         AddChild(
+            new WorldEnvironment
+            {
+                Environment = new Godot.Environment
+                {
+                    BackgroundMode = Godot.Environment.BGMode.Sky,
+                    Sky = new Sky { SkyMaterial = new ProceduralSkyMaterial() },
+                    AmbientLightSource = Godot.Environment.AmbientSource.Sky,
+                    AmbientLightEnergy = 0.5f,
+                    FogEnabled = true,
+                    FogDensity = 0.003f,
+                    FogLightColor = new Color("#c9d9e8"),
+                },
+            }
+        );
+
+        AddChild(
             new DirectionalLight3D
             {
-                RotationDegrees = new Vector3(-60, -30, 0),
-                LightEnergy = 1.5f,
+                RotationDegrees = new Vector3(-55, -35, 0),
+                LightEnergy = 1.2f,
                 ShadowEnabled = true,
             }
         );

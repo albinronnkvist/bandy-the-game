@@ -76,6 +76,24 @@ public partial class MatchHud : CanvasLayer
     }
 
     /// <summary>
+    /// Sets the centred banner text without an auto-clear timer. The caller
+    /// is responsible for calling <see cref="ClearMessage"/> or another
+    /// banner method to replace it.
+    /// </summary>
+    public void SetMessage(string text)
+    {
+        _banner.Text = text;
+        _bannerTimer = 0.0;
+    }
+
+    /// <summary>Clears the centred banner.</summary>
+    public void ClearMessage()
+    {
+        _banner.Text = string.Empty;
+        _bannerTimer = 0.0;
+    }
+
+    /// <summary>
     /// Sets the half label (e.g. "H1") and remaining-time clock.
     /// Driven externally so the HUD doesn't own game time.
     /// </summary>
