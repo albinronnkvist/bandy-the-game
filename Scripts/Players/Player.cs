@@ -16,6 +16,12 @@ public abstract partial class Player : CharacterBody3D
     /// <summary>Ball the skater interacts with. Set by the scene before use.</summary>
     public Ball? Ball { get; set; }
 
+    /// <summary>
+    /// Position the player returns to on reset (goal, half transition).
+    /// Defaults to the spawn position when left unset.
+    /// </summary>
+    public Vector3 StartPosition { get; set; }
+
     /// <summary>Capsule radius in metres. Override to change body width.</summary>
     protected virtual float BodyRadius => 0.3f;
 
@@ -27,8 +33,22 @@ public abstract partial class Player : CharacterBody3D
     {
         MotionMode = MotionModeEnum.Floating;
 
+        if (StartPosition == Vector3.Zero)
+        {
+            StartPosition = Position;
+        }
+
+        AddToGroup(PlayerGroups.AllPlayers);
+
         CreateModel();
         CreateCollision();
+    }
+
+    /// <summary>Teleports the player back to <see cref="StartPosition"/> and clears velocity.</summary>
+    public virtual void ResetToStart()
+    {
+        GlobalPosition = StartPosition;
+        Velocity = Vector3.Zero;
     }
 
     private void CreateModel()

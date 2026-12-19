@@ -37,27 +37,25 @@ public partial class Match : Node3D
         };
         AddChild(player);
 
-        AddChild(
-            new Team
-            {
-                Name = "TeamWest",
-                Side = -1,
-                AttackGoalX = 55f,
-                Ball = ball,
-                TeamColor = WestTeamColor,
-            }
-        );
+        var teamWest = new Team
+        {
+            Name = "TeamWest",
+            Side = -1,
+            AttackGoalX = 55f,
+            Ball = ball,
+            TeamColor = WestTeamColor,
+        };
+        AddChild(teamWest);
 
-        AddChild(
-            new Team
-            {
-                Name = "TeamEast",
-                Side = +1,
-                AttackGoalX = -55f,
-                Ball = ball,
-                TeamColor = EastTeamColor,
-            }
-        );
+        var teamEast = new Team
+        {
+            Name = "TeamEast",
+            Side = +1,
+            AttackGoalX = -55f,
+            Ball = ball,
+            TeamColor = EastTeamColor,
+        };
+        AddChild(teamEast);
 
         const float creaseOffsetFromGoalLine = 0.5f;
         var goalieX = field.Length / 2f - creaseOffsetFromGoalLine;
@@ -90,6 +88,8 @@ public partial class Match : Node3D
                 Field = field,
                 Ball = ball,
                 HumanPlayer = player,
+                TeamWest = teamWest,
+                TeamEast = teamEast,
                 Hud = hud,
             }
         );

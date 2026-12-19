@@ -32,6 +32,12 @@ public partial class MatchFlow : Node
     public double GoalBannerSeconds { get; set; } = 2.0;
 
     /// <summary>
+    /// Duration of the kickoff countdown in seconds.
+    /// </summary>
+    [Export]
+    public double KickoffCountdownSeconds { get; set; } = 3.0;
+
+    /// <summary>
     /// How far outside the field rectangle the ball must be before an
     /// out-of-bounds is called, in metres.
     /// </summary>
@@ -59,13 +65,31 @@ public partial class MatchFlow : Node
     /// <summary>HumanPlayer whose possession is dropped on a goal or half transition.</summary>
     public HumanPlayer HumanPlayer { get; set; } = null!;
 
+    /// <summary>West team; used for position reset and kickoff handoff.</summary>
+    public Team TeamWest { get; set; } = null!;
+
+    /// <summary>East team; used for position reset and kickoff handoff.</summary>
+    public Team TeamEast { get; set; } = null!;
+
     /// <summary>HUD that reflects the score, clock and face-off banner.</summary>
     public MatchHud Hud { get; set; } = null!;
+
+    private enum GoalPhase
+    {
+        None,
+        GoalCelebration,
+        Kickoff,
+    }
 
     private int _half = 1;
     private double _remainingInHalf;
     private double _halfBreakRemaining;
     private bool _matchOver;
+
+    private GoalPhase _goalPhase;
+    private double _goalPhaseTimer;
+    private int _kickoffSide;
+    private int _lastCountdownShown;
 
     /// <inheritdoc />
     public override void _Ready()
@@ -92,6 +116,12 @@ public partial class MatchFlow : Node
             return;
         }
 
+        if (_goalPhase != GoalPhase.None)
+        {
+            TickGoalPhase(delta);
+            return;
+        }
+
         if (_halfBreakRemaining > 0.0)
         {
             _halfBreakRemaining -= delta;
@@ -114,6 +144,73 @@ public partial class MatchFlow : Node
 
         UpdateHudClock();
         CheckOutOfBounds();
+    }
+
+    private void TickGoalPhase(double delta)
+    {
+        _goalPhaseTimer -= delta;
+
+        if (_goalPhase == GoalPhase.Kickoff)
+        {
+            var remaining = Mathf.Max(1, Mathf.CeilToInt((float)_goalPhaseTimer));
+            if (remaining != _lastCountdownShown)
+            {
+                _lastCountdownShown = remaining;
+                Hud.SetMessage(
+                    remaining.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                );
+            }
+        }
+
+        if (_goalPhaseTimer <= 0.0)
+        {
+            AdvanceGoalPhase();
+        }
+    }
+
+    private void AdvanceGoalPhase()
+    {
+        switch (_goalPhase)
+        {
+            case GoalPhase.GoalCelebration:
+                EnterKickoff();
+                break;
+            case GoalPhase.Kickoff:
+                EndKickoff();
+                break;
+        }
+    }
+
+    private void EnterKickoff()
+    {
+        ResetAllPlayersToStart();
+
+        var kickoffTeam = _kickoffSide < 0 ? TeamWest : TeamEast;
+        kickoffTeam.TakeKickoff(CentreSpot, Ball);
+        Ball.IsLocked = true;
+
+        _goalPhase = GoalPhase.Kickoff;
+        _goalPhaseTimer = KickoffCountdownSeconds;
+        _lastCountdownShown = -1;
+    }
+
+    private void EndKickoff()
+    {
+        Ball.IsLocked = false;
+        _goalPhase = GoalPhase.None;
+        Hud.ClearMessage();
+        GetTree().Paused = false;
+    }
+
+    private void ResetAllPlayersToStart()
+    {
+        foreach (var node in GetTree().GetNodesInGroup(Players.PlayerGroups.AllPlayers))
+        {
+            if (node is Players.Player p)
+            {
+                p.ResetToStart();
+            }
+        }
     }
 
     /// <summary>
@@ -177,7 +274,15 @@ public partial class MatchFlow : Node
     {
         Hud.RegisterGoal(side);
         Hud.ShowBanner("GOAL!", GoalBannerSeconds);
+
         ResetBallToCentre();
+        Ball.IsLocked = true;
+
+        _goalPhase = GoalPhase.GoalCelebration;
+        _goalPhaseTimer = GoalBannerSeconds;
+        _kickoffSide = side;
+
+        GetTree().Paused = true;
     }
 
     private void StartSecondHalf()

@@ -194,6 +194,12 @@ public abstract partial class OutfieldPlayer : Player, IBallCarrier
             return;
         }
 
+        // Pick up externally-assigned possession (e.g. kickoff via Ball.TryClaim).
+        if (Ball.Carrier == this && !HasPossession)
+        {
+            HasPossession = true;
+        }
+
         var forward = -GlobalTransform.Basis.Z;
 
         if (HasPossession)
